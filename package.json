@@ -1,0 +1,18 @@
+{
+  "name": "folio-planilhas-ia",
+  "version": "1.0.0",
+  "private": true,
+  "main": "server-example.js",
+  "scripts": {
+    "start": "node server-example.js",
+    "start:ollama": "node server-ollama.js",
+    "check": "node --check server-example.js && node --check server-ollama.js && node --check script.js"
+  },
+  "engines": { "node": ">=18" },
+  "dependencies": {
+    "cors": "^2.8.5",
+    "dotenv": "^16.4.7",
+    "express": "^4.21.2",
+    "openai": "^6.0.0"
+  }
+}

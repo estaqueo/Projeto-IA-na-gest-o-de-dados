@@ -1,0 +1,81 @@
+<!DOCTYPE html>
+<html lang="pt-BR">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Chat — Fólio</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=Fraunces:ital,wght@0,600;0,700;1,600&family=Inter:wght@400;500;600&family=IBM+Plex+Mono:wght@400;500;600&display=swap" rel="stylesheet">
+<link rel="stylesheet" href="style.css">
+<!-- SheetJS: lê CSV e Excel (.xlsx/.xls) direto no navegador -->
+<script src="https://cdnjs.cloudflare.com/ajax/libs/xlsx/0.18.5/xlsx.full.min.js"></script>
+</head>
+<body>
+
+<header class="site-header">
+  <a class="logo" href="index.html">
+    <span class="logo-mark">Fólio</span>
+    <span class="logo-sub">dados · IA</span>
+  </a>
+  <nav class="header-nav">
+    <a href="index.html">← Início</a>
+  </nav>
+</header>
+
+<div class="app-shell">
+
+  <!-- ================= BARRA LATERAL: upload + prévia ================= -->
+  <aside class="sidebar">
+    <h2>Arquivo</h2>
+    <div class="dropzone" id="dropzone" tabindex="0" role="button" aria-label="Enviar arquivo">
+      <span class="icon">⇪</span>
+      <p><strong>Arraste um CSV ou Excel</strong><br>ou clique para escolher</p>
+    </div>
+    <input type="file" id="file-input" accept=".csv,.xlsx,.xls">
+
+    <div class="file-info" id="file-info">
+      <div class="name" id="file-name">—</div>
+      <div id="file-meta">—</div>
+    </div>
+
+    <div class="preview-wrap">
+      <h2>Pré-visualização</h2>
+      <div class="table-scroll" id="table-scroll">
+        <p class="empty-note" id="empty-note">Nenhum arquivo enviado ainda. A tabela aparece aqui assim que você fizer o upload.</p>
+      </div>
+      <div class="download-row">
+        <button class="btn btn-ghost btn-small" id="download-btn" style="display:none;">Baixar CSV atual</button>
+      </div>
+    </div>
+  </aside>
+
+  <!-- ================= PAINEL DE CHAT ================= -->
+  <section class="chat-panel">
+    <div class="chat-log" id="chat-log">
+      <div class="msg bot">
+        <span class="tag">Fólio</span>
+        Olá! Sou o assistente do Fólio. Envie uma planilha na barra ao lado e me diga
+        como quer reorganizá-la — por exemplo: <em>“ordene por preço”</em> ou
+        <em>“filtre onde categoria é bebidas”</em>.
+      </div>
+    </div>
+
+    <div class="hint-chips" id="hint-chips" style="display:none;">
+      <button class="chip" data-cmd="ordenar">ordenar por…</button>
+      <button class="chip" data-cmd="filtrar">filtrar onde…</button>
+      <button class="chip" data-cmd="renomear">renomear coluna…</button>
+      <button class="chip" data-cmd="resetar">resetar</button>
+    </div>
+
+    <form class="chat-input-row" id="chat-form">
+      <input type="text" id="chat-input" placeholder="Envie um arquivo para começar…" disabled autocomplete="on">
+       <button type="submit">Enviar</button> 
+
+    </form>
+  </section>
+
+</div>
+
+<script src="script.js"></script>
+</body>
+</html>
