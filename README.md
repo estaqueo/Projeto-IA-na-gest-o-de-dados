@@ -1,0 +1,1 @@
+# Projeto-IA-na-gest-o-de-dados
