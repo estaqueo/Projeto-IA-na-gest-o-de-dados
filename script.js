@@ -78,14 +78,20 @@
   const chatLog     = document.getElementById("chat-log");
   const chatForm    = document.getElementById("chat-form");
   const chatInput   = document.getElementById("chat-input");
-  const chatButton  = chatForm.querySelector('button[type="submit"]');
   const hintChips   = document.getElementById("hint-chips");
+  const aiSwitch    = document.getElementById("ai-switch");
+  const aiStatus    = document.getElementById("ai-status");
+  const openaiLabel = document.getElementById("openai-label");
+  const ollamaLabel = document.getElementById("ollama-label");
 
   // Estado do "banco de dados" carregado na página.
-  let colunas = [];          // nomes das colunas, na ordem original
+  let colunas = [];          // nomes das colunas, na ordem atual
+  let colunasOriginais = []; // nomes das colunas como vieram do arquivo
   let dadosOriginais = [];   // array de objetos, como veio do arquivo
   let dadosAtuais = [];      // versão que o usuário está reorganizando
-  let aguardandoIA = false;
+  let provedorIA = localStorage.getItem("folio-provedor-ia") || "ollama";
+  let controladorIA = null;
+  let mudandoIA = false;
 
   const MAX_LINHAS_PREVIEW = 200; // evita travar o navegador com planilhas enormes
 
@@ -97,6 +103,44 @@
   const ENDPOINT_IA = "http://localhost:3000/api/reorganizar";
   /* ========================================================= */
 
+  aiSwitch.checked = provedorIA === "ollama";
+  atualizarVisualProvedor();
+
+  aiSwitch.addEventListener("change", async () => {
+    const anterior = provedorIA;
+    const novo = aiSwitch.checked ? "ollama" : "openai";
+    controladorIA?.abort();
+    mudandoIA = true;
+    aiSwitch.disabled = true;
+    aiStatus.textContent = "Mudando de IA…";
+    aiStatus.className = "ai-status changing";
+    adicionarMensagem("bot", `Mudando de IA para <strong>${novo === "ollama" ? "Ollama" : "OpenAI"}</strong>…`);
+    try {
+      const resposta = await fetch(`http://localhost:3000/api/saude?provedor=${novo}`);
+      const corpo = await resposta.json().catch(() => ({}));
+      if (!resposta.ok || !corpo.ok) throw new Error(corpo.motivo || "Provedor indisponível.");
+      provedorIA = novo;
+      localStorage.setItem("folio-provedor-ia", provedorIA);
+      atualizarVisualProvedor();
+      adicionarMensagem("bot", `<strong>${novo === "ollama" ? "Ollama" : "OpenAI"}</strong> está pronto para receber comandos.`);
+    } catch (erro) {
+      provedorIA = anterior;
+      aiSwitch.checked = anterior === "ollama";
+      atualizarVisualProvedor(erro.message);
+      adicionarMensagem("bot", `Não consegui mudar de IA: ${escapeHTML(erro.message)}`);
+    } finally {
+      mudandoIA = false;
+      aiSwitch.disabled = false;
+    }
+  });
+
+  function atualizarVisualProvedor(erro = "") {
+    openaiLabel.classList.toggle("active", provedorIA === "openai");
+    ollamaLabel.classList.toggle("active", provedorIA === "ollama");
+    aiStatus.textContent = erro ? "Indisponível" : (provedorIA === "ollama" ? "Ollama" : "OpenAI");
+    aiStatus.className = erro ? "ai-status error" : "ai-status";
+  }
+
   /* ---------- upload: clique e arrastar-e-soltar ---------- */
 
   dropzone.addEventListener("click", () => fileInput.click());
@@ -105,7 +149,7 @@
   });
 
   ["dragenter", "dragover"].forEach(evento =>
-    dropzone.addEventListener(evento, e => {
+    dropzone.addEventListener (evento, e => {
       e.preventDefault();
       dropzone.classList.add("dragover");
     })
@@ -139,15 +183,47 @@
         const linhasBrutas = XLSX.utils.sheet_to_json(primeiraAba, { header: 1, defval: "" });
         if (linhasBrutas.length === 0) throw new Error("Planilha vazia.");
 
-        colunas = linhasBrutas[0].map(c => String(c).trim());
-        const registros = linhasBrutas.slice(1).map(linha => {
+        // Algumas planilhas têm título e linhas vazias antes do cabeçalho.
+        // Usamos a primeira linha com o maior número de células preenchidas.
+        const limiteBusca = Math.min(linhasBrutas.length, 25);
+        let indiceCabecalho = 0;
+        let maiorQuantidade = 0;
+        for (let i = 0; i < limiteBusca; i += 1) {
+          const preenchidas = linhasBrutas[i].filter(c => String(c).trim() !== "").length;
+          if (preenchidas > maiorQuantidade) {
+            maiorQuantidade = preenchidas;
+            indiceCabecalho = i;
+          }
+        }
+        if (maiorQuantidade === 0) throw new Error("Não encontrei o cabeçalho da planilha.");
+
+        const indicesColunas = [];
+        const nomesUsados = new Set();
+        colunas = [];
+        linhasBrutas[indiceCabecalho].forEach((celula, indice) => {
+          const nomeBase = String(celula).trim();
+          if (!nomeBase) return;
+          let nome = nomeBase;
+          let sufixo = 2;
+          while (nomesUsados.has(nome.toLowerCase())) {
+            nome = `${nomeBase} (${sufixo})`;
+            sufixo += 1;
+          }
+          nomesUsados.add(nome.toLowerCase());
+          colunas.push(nome);
+          indicesColunas.push(indice);
+        });
+        colunasOriginais = [...colunas];
+        const registros = linhasBrutas.slice(indiceCabecalho + 1).filter(linha =>
+          indicesColunas.some(indice => String(linha[indice] ?? "").trim() !== "")
+        ).map(linha => {
           const obj = {};
-          colunas.forEach((col, i) => (obj[col] = linha[i] ?? ""));
+          colunas.forEach((col, i) => (obj[col] = linha[indicesColunas[i]] ?? ""));
           return obj;
         });
 
-        dadosOriginais = registros;
-        dadosAtuais = registros;
+        dadosOriginais = registros.map(linha => ({ ...linha }));
+        dadosAtuais = registros.map(linha => ({ ...linha }));
 
         fileName.textContent = arquivo.name;
         fileMeta.textContent = `${registros.length} linhas · ${colunas.length} colunas`;
@@ -218,7 +294,6 @@
 
   chatForm.addEventListener("submit", async e => {
     e.preventDefault();
-    if (aguardandoIA) return;
     const texto = chatInput.value.trim();
     if (!texto) return;
     adicionarMensagem("user", escapeHTML(texto));
@@ -249,7 +324,7 @@
 
      >>> É AQUI QUE VOCÊ PLUGA UMA IA DE VERDADE <<<
      Troque a função processarComando() por uma chamada à sua API
-     (por exemplo, a API da OpenAI) enviando o comando do
+     (por exemplo, a API da Anthropic) enviando o comando do
      usuário + uma amostra dos dados, e peça para o modelo
      devolver instruções estruturadas (em JSON) sobre como
      reorganizar a tabela. Veja o comentário no fim do arquivo
@@ -257,6 +332,10 @@
      ---------------------------------------------------------- */
 
   async function processarComando(comandoOriginal) {
+    if (mudandoIA) {
+      adicionarMensagem("bot", "Aguarde a troca de IA terminar.");
+      return;
+    }
     if (!colunas.length) {
       adicionarMensagem("bot", "Envie um arquivo primeiro, aí eu consigo reorganizar os dados.");
       return;
@@ -266,7 +345,8 @@
 
     // comandos que não precisam de IA nem de regex, tratamos direto
     if (/^resetar|restaurar/.test(comando)) {
-      dadosAtuais = dadosOriginais;
+      colunas = [...colunasOriginais];
+      dadosAtuais = dadosOriginais.map(linha => ({ ...linha }));
       renderizarTabela(dadosAtuais);
       adicionarMensagem("bot", "Pronto, voltei aos dados originais.");
       return;
@@ -278,9 +358,6 @@
 
     // >>> É AQUI QUE A IA ENTRA <<<
     if (USAR_IA) {
-      aguardandoIA = true;
-      chatInput.disabled = true;
-      chatButton.disabled = true;
       adicionarMensagem("bot", "Pensando…");
       try {
         const acao = await chamarIA(comandoOriginal);
@@ -288,12 +365,11 @@
         aplicarAcao(acao);
       } catch (erro) {
         removerUltimaMensagem();
+        if (erro.name === "AbortError") {
+          adicionarMensagem("bot", "A solicitação anterior foi cancelada durante a troca de IA.");
+          return;
+        }
         adicionarMensagem("bot", `Não consegui falar com a IA agora (${erro.message}). Tente um comando direto, como "ordenar por ${colunas[0]}".`);
-      } finally {
-        aguardandoIA = false;
-        chatInput.disabled = false;
-        chatButton.disabled = false;
-        chatInput.focus();
       }
       return;
     }
@@ -359,19 +435,18 @@
     }
 
     if (acao.acao === "erro") {
-      adicionarMensagem("bot", escapeHTML(acao.motivo || "Não consegui interpretar esse pedido."));
+      adicionarMensagem("bot", escapeHTML(acao.motivo || "O pedido não pôde ser executado."));
       return;
     }
 
-    const acoesComColuna = ["ordenar", "filtrar", "renomear", "remover"];
-    if (acoesComColuna.includes(acao.acao) && !encontrarColuna(acao.coluna || "")) {
+    const coluna = encontrarColuna(acao.coluna);
+    if (!coluna) {
       colunaNaoEncontrada(acao.coluna || "");
       return;
     }
 
     switch (acao.acao) {
       case "ordenar": {
-        const coluna = encontrarColuna(acao.coluna);
         const decrescente = acao.ordem === "desc";
         dadosAtuais = [...dadosAtuais].sort((a, b) => {
           const na = parseFloat(a[coluna]), nb = parseFloat(b[coluna]);
@@ -383,7 +458,10 @@
         break;
       }
       case "filtrar": {
-        const coluna = encontrarColuna(acao.coluna);
+        if (acao.valor === undefined || acao.valor === null) {
+          adicionarMensagem("bot", "A IA não informou o valor usado no filtro.");
+          return;
+        }
         const valor = String(acao.valor).toLowerCase();
         dadosAtuais = dadosOriginais.filter(l => String(l[coluna]).toLowerCase().includes(valor));
         renderizarTabela(dadosAtuais);
@@ -391,10 +469,9 @@
         break;
       }
       case "renomear": {
-        const coluna = encontrarColuna(acao.coluna);
         const novoNome = String(acao.novoNome || "").trim();
-        if (!novoNome || colunas.some(c => c.toLowerCase() === novoNome.toLowerCase())) {
-          adicionarMensagem("bot", "Escolha um nome novo e que ainda não exista na planilha.");
+        if (!novoNome || colunas.some(c => c !== coluna && c.toLowerCase() === novoNome.toLowerCase())) {
+          adicionarMensagem("bot", "Informe um nome de coluna novo, não vazio e não duplicado.");
           return;
         }
         colunas = colunas.map(c => (c === coluna ? novoNome : c));
@@ -404,17 +481,13 @@
           return novo;
         };
         dadosAtuais = dadosAtuais.map(renomeia);
-        dadosOriginais = dadosOriginais.map(renomeia);
         renderizarTabela(dadosAtuais);
         adicionarMensagem("bot", `Coluna renomeada de <strong>${coluna}</strong> para <strong>${novoNome}</strong>.`);
         break;
       }
       case "remover": {
-        const coluna = encontrarColuna(acao.coluna);
         colunas = colunas.filter(c => c !== coluna);
-        const removeColuna = ({ [coluna]: _fora, ...resto }) => resto;
-        dadosAtuais = dadosAtuais.map(removeColuna);
-        dadosOriginais = dadosOriginais.map(removeColuna);
+        dadosAtuais = dadosAtuais.map(({ [coluna]: _fora, ...resto }) => resto);
         renderizarTabela(dadosAtuais);
         adicionarMensagem("bot", `Coluna <strong>${coluna}</strong> removida.`);
         break;
@@ -431,28 +504,27 @@
 
   /* ----------------------------------------------------------
      CHAMADA AO BACKEND (que fala com a IA)
-     O navegador nunca conversa direto com a API da OpenAI —
+     O navegador nunca conversa direto com a API da Anthropic —
      ele fala com o SEU backend (veja server-example.js), que
      guarda a chave em segredo e devolve só a ação em JSON.
      ---------------------------------------------------------- */
   async function chamarIA(comandoDoUsuario) {
+    controladorIA?.abort();
+    controladorIA = new AbortController();
     const resposta = await fetch(ENDPOINT_IA, {
       method: "POST",
       headers: { "Content-Type": "application/json" },
       body: JSON.stringify({
         comando: comandoDoUsuario,
+        provedor: provedorIA,
         colunas: colunas,
         amostra: dadosAtuais.slice(0, 20), // manda só uma amostra, não a planilha inteira
       }),
+      signal: controladorIA.signal,
     });
-    const corpo = await resposta.json().catch(() => null);
-    if (!resposta.ok) {
-      throw new Error(corpo?.motivo || `servidor respondeu ${resposta.status}`);
-    }
-    if (!corpo || typeof corpo.acao !== "string") {
-      throw new Error("o servidor devolveu uma resposta inválida");
-    }
-    return corpo;
+    const corpo = await resposta.json().catch(() => ({}));
+    if (!resposta.ok) throw new Error(corpo.motivo || `servidor respondeu ${resposta.status}`);
+    return corpo; // esperado: { acao: "...", coluna: "...", ... }
   }
 
   function encontrarColuna(nomeAproximado) {
@@ -470,10 +542,9 @@
 
   function baixarCSV() {
     if (!dadosAtuais.length) return;
-    const escaparCSV = valor => `"${String(valor ?? "").replaceAll('"', '""')}"`;
-    const linhas = [colunas.map(escaparCSV).join(",")];
+    const linhas = [colunas.join(",")];
     dadosAtuais.forEach(linha => {
-      linhas.push(colunas.map(c => escaparCSV(linha[c])).join(","));
+      linhas.push(colunas.map(c => `"${String(linha[c] ?? "").replaceAll('"', '""')}"`).join(","));
     });
     const blob = new Blob([linhas.join("\n")], { type: "text/csv;charset=utf-8;" });
     const url = URL.createObjectURL(blob);
@@ -487,7 +558,7 @@
 
 /* ============================================================
    Resumo de onde mexer para ligar a IA de verdade:
-     1) Suba o backend OpenAI do server-example.js (guarda a API key).
+     1) Suba o backend do server-example.js (guarda a API key).
      2) Aqui em cima, troque USAR_IA para true.
      3) Pronto — processarComando() passa a chamar chamarIA(),
         que envia o comando + amostra dos dados para o backend

@@ -4,9 +4,10 @@
   "private": true,
   "main": "server-example.js",
   "scripts": {
-    "start": "node server-example.js",
+    "start": "node server-unificado.js",
+    "start:openai": "node server-example.js",
     "start:ollama": "node server-ollama.js",
-    "check": "node --check server-example.js && node --check server-ollama.js && node --check script.js"
+    "check": "node --check server-unificado.js && node --check server-example.js && node --check server-ollama.js && node --check script.js"
   },
   "engines": { "node": ">=18" },
   "dependencies": {

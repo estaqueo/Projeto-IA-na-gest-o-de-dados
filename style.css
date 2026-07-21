@@ -102,6 +102,21 @@ img, svg { max-width: 100%; }
   border-bottom-color: var(--pen-blue);
 }
 
+.header-nav, .ai-switch-wrap { display: flex; align-items: center; gap: 10px; }
+.ai-switch-wrap { margin-right: 18px; font-family: var(--font-mono); font-size: 0.72rem; }
+.ai-provider { color: var(--ink-soft); }
+.ai-provider.active { color: var(--pen-blue); font-weight: 600; }
+.ai-switch { position: relative; width: 46px; height: 24px; display: inline-block; }
+.ai-switch input { opacity: 0; width: 0; height: 0; }
+.ai-slider { position: absolute; inset: 0; cursor: pointer; border-radius: 999px; background: var(--line-strong); transition: .2s; }
+.ai-slider::before { content: ""; position: absolute; width: 18px; height: 18px; left: 3px; top: 3px; border-radius: 50%; background: white; transition: .2s; }
+.ai-switch input:checked + .ai-slider { background: var(--pen-blue); }
+.ai-switch input:checked + .ai-slider::before { transform: translateX(22px); }
+.ai-switch input:disabled + .ai-slider { cursor: wait; opacity: .55; }
+.ai-status { min-width: 92px; color: var(--ink-soft); }
+.ai-status.changing { color: var(--gold); }
+.ai-status.error { color: var(--pen-red); }
+
 /* ---------- eyebrow / carimbo ---------- */
 
 .eyebrow {
