@@ -16,6 +16,14 @@
 		{"id":"e5902ab74c816fd3","type":"file","file":"projeto IA/Análise e checklist SITE_IA.md","subpath":"#🟡 Parcialmente concluído","x":640,"y":-520,"width":720,"height":360,"color":"3"},
 		{"id":"2ce704b9185d63fa","type":"file","file":"projeto IA/Análise e checklist SITE_IA.md","subpath":"#🔬 Etapas para sustentar a inovação científica","x":640,"y":-120,"width":720,"height":480,"color":"5"},
 		{"id":"38f1a6dc925e074b","type":"file","file":"projeto IA/Análise e checklist SITE_IA.md","subpath":"#Ordem recomendada de execução","x":1380,"y":-120,"width":720,"height":240,"color":"5"}
+		,{"id":"71c4d8e29a05bf63","type":"group","x":-1920,"y":520,"width":4040,"height":1540,"color":"6","label":"Assistente conversacional com ferramentas"}
+		,{"id":"82d5e9f30b16ca74","type":"file","file":"projeto IA/Análise e checklist SITE_IA.md","subpath":"#💬 Conversa livre com a planilha","x":-1840,"y":620,"width":700,"height":450,"color":"6"}
+		,{"id":"93e6fa041c27db85","type":"file","file":"projeto IA/Análise e checklist SITE_IA.md","subpath":"#🧠 Histórico e contexto","x":-1080,"y":620,"width":700,"height":450,"color":"3"}
+		,{"id":"a4f70b152d38ec96","type":"file","file":"projeto IA/Análise e checklist SITE_IA.md","subpath":"#🛠️ Ferramentas da planilha","x":-320,"y":620,"width":700,"height":450,"color":"4"}
+		,{"id":"b5081c263e49fda7","type":"file","file":"projeto IA/Análise e checklist SITE_IA.md","subpath":"#🛡️ Validação e confirmação","x":440,"y":620,"width":700,"height":450,"color":"1"}
+		,{"id":"c6192d374f5a0eb8","type":"file","file":"projeto IA/Análise e checklist SITE_IA.md","subpath":"#⚖️ Compatibilidade entre OpenAI e Ollama","x":1200,"y":620,"width":820,"height":450,"color":"3"}
+		,{"id":"d72a3e48606b1fc9","type":"file","file":"projeto IA/Análise e checklist SITE_IA.md","subpath":"#🔁 Fluxo conversacional completo","x":-1080,"y":1140,"width":900,"height":760,"color":"2"}
+		,{"id":"e83b4f59717c20da","type":"file","file":"projeto IA/Análise e checklist SITE_IA.md","subpath":"#🧪 Como testar o assistente","x":-100,"y":1140,"width":900,"height":760,"color":"5"}
 	],
 	"edges":[
 		{"id":"6edda423bc792b7d","fromNode":"723590d7831f5d53","fromSide":"bottom","toNode":"014ba339d56c8548","toSide":"top","color":"4"},
@@ -28,5 +36,12 @@
 		{"id":"5ab9fd3b4243f57d","fromNode":"958158d233cee221","fromSide":"bottom","toNode":"139aa3a90af40a9c","toSide":"top","color":"2"},
 		{"id":"7db2c4914b833408","fromNode":"723590d7831f5d53","fromSide":"bottom","toNode":"8ee5f473f46ce95e","toSide":"top","color":"4"},
 		{"id":"93e1b5a7402cd68f","fromNode":"bc28e4107d9f536a","fromSide":"left","toNode":"5f0a7c3d9e2b6418","toSide":"right","color":"3","label":"OpenAI ⇄ Ollama"}
+		,{"id":"f94c506a828d31eb","fromNode":"bc28e4107d9f536a","fromSide":"bottom","toNode":"82d5e9f30b16ca74","toSide":"top","color":"6","label":"evolução do chat"}
+		,{"id":"0a5d617b939e42fc","fromNode":"82d5e9f30b16ca74","fromSide":"right","toNode":"93e6fa041c27db85","toSide":"left","color":"6"}
+		,{"id":"1b6e728ca4af530d","fromNode":"93e6fa041c27db85","fromSide":"right","toNode":"a4f70b152d38ec96","toSide":"left","color":"3"}
+		,{"id":"2c7f839db5b0641e","fromNode":"a4f70b152d38ec96","fromSide":"right","toNode":"b5081c263e49fda7","toSide":"left","color":"4"}
+		,{"id":"3d8094aec6c1752f","fromNode":"b5081c263e49fda7","fromSide":"right","toNode":"c6192d374f5a0eb8","toSide":"left","color":"1"}
+		,{"id":"4e91a5bfd7d28630","fromNode":"a4f70b152d38ec96","fromSide":"bottom","toNode":"d72a3e48606b1fc9","toSide":"top","color":"2"}
+		,{"id":"5fa2b6c0e8e39741","fromNode":"d72a3e48606b1fc9","fromSide":"right","toNode":"e83b4f59717c20da","toSide":"left","color":"5"}
 	]
 }

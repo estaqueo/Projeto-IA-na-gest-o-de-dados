@@ -560,6 +560,26 @@ table.preview-table tbody tr:nth-child(even) { background: var(--stripe); }
 }
 
 .chat-input-row button:hover { background: var(--pen-blue-dark); }
+.chat-input-row button:disabled { cursor: wait; opacity: 0.55; }
+
+.confirmation-actions {
+  display: flex;
+  gap: 8px;
+  margin-top: 12px;
+}
+
+.confirmation-actions button {
+  border: 1px solid var(--pen-blue);
+  border-radius: 7px;
+  padding: 7px 12px;
+  font-family: var(--font-mono);
+  cursor: pointer;
+}
+
+.confirmation-actions .confirm-action { background: var(--pen-blue); color: var(--paper); }
+.confirmation-actions .cancel-action { background: var(--paper); color: var(--pen-blue); }
+.confirmation-actions.answered { opacity: 0.55; }
+.confirmation-actions button:disabled { cursor: default; }
 
 .hint-chips {
   display: flex;

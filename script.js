@@ -78,6 +78,7 @@
   const chatLog     = document.getElementById("chat-log");
   const chatForm    = document.getElementById("chat-form");
   const chatInput   = document.getElementById("chat-input");
+  const chatSubmit  = chatForm.querySelector('button[type="submit"]');
   const hintChips   = document.getElementById("hint-chips");
   const aiSwitch    = document.getElementById("ai-switch");
   const aiStatus    = document.getElementById("ai-status");
@@ -92,6 +93,8 @@
   let provedorIA = localStorage.getItem("folio-provedor-ia") || "ollama";
   let controladorIA = null;
   let mudandoIA = false;
+  let processandoIA = false;
+  let historicoConversa = [];
 
   const MAX_LINHAS_PREVIEW = 200; // evita travar o navegador com planilhas enormes
 
@@ -111,6 +114,7 @@
     const novo = aiSwitch.checked ? "ollama" : "openai";
     controladorIA?.abort();
     mudandoIA = true;
+    atualizarControlesChat();
     aiSwitch.disabled = true;
     aiStatus.textContent = "Mudando de IA…";
     aiStatus.className = "ai-status changing";
@@ -131,6 +135,7 @@
     } finally {
       mudandoIA = false;
       aiSwitch.disabled = false;
+      atualizarControlesChat();
     }
   });
 
@@ -139,6 +144,17 @@
     ollamaLabel.classList.toggle("active", provedorIA === "ollama");
     aiStatus.textContent = erro ? "Indisponível" : (provedorIA === "ollama" ? "Ollama" : "OpenAI");
     aiStatus.className = erro ? "ai-status error" : "ai-status";
+  }
+
+  function atualizarControlesChat() {
+    const bloqueado = mudandoIA || processandoIA || !colunas.length;
+    chatInput.disabled = bloqueado;
+    chatSubmit.disabled = bloqueado;
+  }
+
+  function registrarHistorico(papel, conteudo) {
+    historicoConversa.push({ papel, conteudo: String(conteudo).slice(0, 2000) });
+    historicoConversa = historicoConversa.slice(-12);
   }
 
   /* ---------- upload: clique e arrastar-e-soltar ---------- */
@@ -224,6 +240,7 @@
 
         dadosOriginais = registros.map(linha => ({ ...linha }));
         dadosAtuais = registros.map(linha => ({ ...linha }));
+        historicoConversa = [];
 
         fileName.textContent = arquivo.name;
         fileMeta.textContent = `${registros.length} linhas · ${colunas.length} colunas`;
@@ -290,6 +307,7 @@
     div.innerHTML = `<span class="tag">${rotulo}</span>${textoHTML}`;
     chatLog.appendChild(div);
     chatLog.scrollTop = chatLog.scrollHeight;
+    return div;
   }
 
   chatForm.addEventListener("submit", async e => {
@@ -308,6 +326,7 @@
       ordenar:  "ordenar por ",
       filtrar:  "filtrar onde ",
       renomear: "renomear coluna ",
+      analisar:  "o que você observa nestes dados?",
       resetar:  "resetar",
     };
     chatInput.value = exemplos[chip.dataset.cmd] || "";
@@ -349,27 +368,49 @@
       dadosAtuais = dadosOriginais.map(linha => ({ ...linha }));
       renderizarTabela(dadosAtuais);
       adicionarMensagem("bot", "Pronto, voltei aos dados originais.");
+      registrarHistorico("usuario", comandoOriginal);
+      registrarHistorico("assistente", "Restaurei os dados originais da planilha.");
       return;
     }
     if (/^baixar|download/.test(comando)) {
       baixarCSV();
+      registrarHistorico("usuario", comandoOriginal);
+      registrarHistorico("assistente", "Preparei o download da planilha atual em CSV.");
       return;
     }
 
     // >>> É AQUI QUE A IA ENTRA <<<
     if (USAR_IA) {
-      adicionarMensagem("bot", "Pensando…");
+      processandoIA = true;
+      atualizarControlesChat();
+      const mensagemPensando = adicionarMensagem("bot", "Pensando…");
       try {
-        const acao = await chamarIA(comandoOriginal);
-        removerUltimaMensagem(); // tira o "Pensando…"
-        aplicarAcao(acao);
+        const resposta = await chamarIA(comandoOriginal);
+        mensagemPensando.remove();
+        registrarHistorico("usuario", comandoOriginal);
+        registrarHistorico("assistente", resposta.mensagem || "");
+        adicionarMensagem("bot", escapeHTML(resposta.mensagem || "Pedido processado."));
+
+        if (resposta.tipo === "acao" && resposta.operacoes.length) {
+          const precisaConfirmar = resposta.operacoes.some(op => ["renomear", "remover"].includes(op.acao));
+          const confirmado = !precisaConfirmar || await solicitarConfirmacao(resposta.operacoes);
+          if (confirmado) {
+            resposta.operacoes.forEach(aplicarAcao);
+          } else {
+            adicionarMensagem("bot", "Operações canceladas. A planilha não foi alterada.");
+            registrarHistorico("assistente", "O usuário cancelou as operações propostas.");
+          }
+        }
       } catch (erro) {
-        removerUltimaMensagem();
+        mensagemPensando.remove();
         if (erro.name === "AbortError") {
           adicionarMensagem("bot", "A solicitação anterior foi cancelada durante a troca de IA.");
           return;
         }
         adicionarMensagem("bot", `Não consegui falar com a IA agora (${erro.message}). Tente um comando direto, como "ordenar por ${colunas[0]}".`);
+      } finally {
+        processandoIA = false;
+        atualizarControlesChat();
       }
       return;
     }
@@ -428,6 +469,42 @@
        { acao: "renomear", coluna, novoNome }
        { acao: "remover",  coluna }
      ---------------------------------------------------------- */
+  function descreverOperacao(operacao) {
+    if (operacao.acao === "ordenar") return `Ordenar “${operacao.coluna}” em ordem ${operacao.ordem === "desc" ? "decrescente" : "crescente"}`;
+    if (operacao.acao === "filtrar") return `Filtrar “${operacao.coluna}” por “${operacao.valor}”`;
+    if (operacao.acao === "renomear") return `Renomear “${operacao.coluna}” para “${operacao.novoNome}”`;
+    if (operacao.acao === "remover") return `Remover a coluna “${operacao.coluna}”`;
+    return "Operação desconhecida";
+  }
+
+  function solicitarConfirmacao(operacoes) {
+    return new Promise(resolve => {
+      const itens = operacoes.map(op => `<li>${escapeHTML(descreverOperacao(op))}</li>`).join("");
+      const mensagem = adicionarMensagem("bot", `Confirme as alterações antes de continuar:<ul>${itens}</ul>`);
+      const acoes = document.createElement("div");
+      acoes.className = "confirmation-actions";
+      const confirmar = document.createElement("button");
+      confirmar.type = "button";
+      confirmar.className = "confirm-action";
+      confirmar.textContent = "Confirmar";
+      const cancelar = document.createElement("button");
+      cancelar.type = "button";
+      cancelar.className = "cancel-action";
+      cancelar.textContent = "Cancelar";
+      acoes.append(confirmar, cancelar);
+      mensagem.appendChild(acoes);
+
+      const finalizar = valor => {
+        confirmar.disabled = true;
+        cancelar.disabled = true;
+        acoes.classList.add("answered");
+        resolve(valor);
+      };
+      confirmar.addEventListener("click", () => finalizar(true), { once: true });
+      cancelar.addEventListener("click", () => finalizar(false), { once: true });
+    });
+  }
+
   function aplicarAcao(acao) {
     if (!acao || !acao.acao) {
       adicionarMensagem("bot", "Não recebi uma ação válida para aplicar.");
@@ -463,7 +540,7 @@
           return;
         }
         const valor = String(acao.valor).toLowerCase();
-        dadosAtuais = dadosOriginais.filter(l => String(l[coluna]).toLowerCase().includes(valor));
+        dadosAtuais = dadosAtuais.filter(l => String(l[coluna]).toLowerCase().includes(valor));
         renderizarTabela(dadosAtuais);
         adicionarMensagem("bot", `Filtrado: <strong>${coluna}</strong> contém "${acao.valor}" — ${dadosAtuais.length} linha(s).`);
         break;
@@ -518,13 +595,16 @@
         comando: comandoDoUsuario,
         provedor: provedorIA,
         colunas: colunas,
+        historico: historicoConversa,
         amostra: dadosAtuais.slice(0, 20), // manda só uma amostra, não a planilha inteira
       }),
       signal: controladorIA.signal,
     });
     const corpo = await resposta.json().catch(() => ({}));
-    if (!resposta.ok) throw new Error(corpo.motivo || `servidor respondeu ${resposta.status}`);
-    return corpo; // esperado: { acao: "...", coluna: "...", ... }
+    if (!resposta.ok) throw new Error(corpo.mensagem || corpo.motivo || `servidor respondeu ${resposta.status}`);
+    if (!["mensagem", "acao"].includes(corpo.tipo) || !Array.isArray(corpo.operacoes))
+      throw new Error("O servidor devolveu uma resposta inválida.");
+    return corpo;
   }
 
   function encontrarColuna(nomeAproximado) {

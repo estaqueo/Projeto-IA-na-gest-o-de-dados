@@ -78,9 +78,84 @@ Ao selecionar o Ollama, o backend procura o executável em `AppData/Local/Progra
 - [x] Tratar no backend erros de autenticação, limite e falta de créditos da OpenAI.
 - [x] Inicializar o repositório Git e configurar o repositório remoto.
 
+## 💬 Conversa livre com a planilha
+
+O Fólio agora diferencia **conversa** de **alteração**. O usuário pode perguntar o que os dados mostram, pedir explicações ou continuar um assunto sem obrigar a IA a modificar a tabela. A resposta comum aos dois provedores é:
+
+```json
+{
+  "tipo": "mensagem",
+  "mensagem": "Resposta em português para o usuário.",
+  "operacoes": []
+}
+```
+
+Quando há uma solicitação de mudança, `tipo` passa a ser `acao` e a resposta inclui as ferramentas propostas. A mensagem da IA é sempre mostrada antes de qualquer alteração.
+
+## 🧠 Histórico e contexto
+
+- O navegador mantém as últimas **12 mensagens** entre usuário e assistente.
+- Cada mensagem é limitada a 2.000 caracteres.
+- O histórico é enviado ao provedor junto com o novo pedido, os nomes das colunas e até 20 linhas de amostra.
+- Um novo arquivo limpa o histórico para não misturar duas planilhas.
+- A planilha inteira não é enviada à IA, reduzindo custo, processamento e exposição de dados.
+- Comandos locais como restaurar e baixar também entram no contexto da conversa.
+
+## 🛠️ Ferramentas da planilha
+
+A IA pode propor até **cinco operações em sequência**:
+
+1. `ordenar` — coluna e ordem crescente ou decrescente;
+2. `filtrar` — coluna e valor procurado;
+3. `renomear` — coluna atual e novo nome;
+4. `remover` — coluna que será excluída.
+
+O backend não aceita JavaScript gerado pela IA. Ele aceita somente essas ferramentas estruturadas. O frontend executa cada ferramenta usando funções determinísticas já existentes. Filtros agora atuam sobre o resultado atual, permitindo pedidos compostos como “filtre as camisas e depois ordene pelo lucro”.
+
+## 🛡️ Validação e confirmação
+
+- O backend valida o formato completo da resposta.
+- São aceitas no máximo cinco operações.
+- Toda coluna precisa existir na planilha.
+- A validação acompanha renomeações e remoções entre operações consecutivas.
+- Ordenação exige `asc` ou `desc`; filtro exige valor; renomeação rejeita nome vazio ou duplicado.
+- O frontend faz uma segunda verificação antes de aplicar cada operação.
+- `renomear` e `remover` mostram os passos propostos e exigem **Confirmar** ou **Cancelar**.
+- Ordenar e filtrar são aplicados imediatamente depois da validação.
+- Enquanto a IA processa, o campo e o botão de envio ficam bloqueados, evitando pedidos duplicados.
+
+## 🔁 Fluxo conversacional completo
+
+1. O usuário envia uma pergunta ou solicitação.
+2. O frontend envia comando, provedor, histórico, colunas e amostra ao backend unificado.
+3. OpenAI ou Ollama devolve o mesmo protocolo JSON.
+4. O backend classifica a resposta como `mensagem` ou `acao` e valida todas as ferramentas.
+5. O frontend mostra a explicação da IA.
+6. Se houver renomeação ou remoção, o usuário confirma ou cancela o conjunto.
+7. As operações aprovadas são executadas na ordem recebida.
+8. A tabela é redesenhada e cada resultado aparece no chat.
+
+## ⚖️ Compatibilidade entre OpenAI e Ollama
+
+As duas IAs usam o mesmo endpoint e devolvem o mesmo contrato. A OpenAI recebe um *JSON Schema* estrito pela API. O Ollama também recebe um esquema estruturado e usa temperatura zero para reduzir variações.
+
+Durante os testes, o `llama3.2:3b` respondeu corretamente a conversas, mas inicialmente classificou um pedido de alteração como mensagem. Para aumentar a confiabilidade, o backend detecta verbos explícitos como ordenar, filtrar, renomear e remover e, nesses casos, exige do Ollama uma resposta `acao` com pelo menos uma ferramenta. O JavaScript continua validando o resultado; detectar o verbo não executa a alteração sozinho.
+
+## 🧪 Como testar o assistente
+
+Inicie o backend com `npm.cmd start`, carregue uma planilha e teste:
+
+- Conversa: “O que você observa nestes dados?”
+- Continuação: “Qual dessas colunas parece mais importante?”
+- Ação simples: “Ordene por Lucro decrescente.”
+- Ação composta: “Filtre as camisas e ordene pelo lucro decrescente.”
+- Ação com confirmação: “Renomeie Lucro para Resultado.”
+- Cancelamento: peça para remover uma coluna e clique em **Cancelar**.
+- Troca de provedor: inicie uma solicitação e altere o interruptor entre OpenAI e Ollama.
+
 ## 🟡 Parcialmente concluído
 
-- [ ] **Conversa livre com a IA:** o chat interpreta solicitações ligadas às quatro ações, mas ainda não é um assistente conversacional completo.
+- [x] **Conversa livre com a IA:** o chat diferencia mensagens de ações e mantém contexto limitado da conversa.
 - [ ] **Uso da OpenAI:** a integração existe, mas depende de uma chave válida e saldo de API; o erro `429 insufficient_quota` impede requisições sem créditos.
 - [ ] **Uso do Ollama:** funciona localmente como intérprete de ações, possui validação de colunas e inicialização automática, mas ainda precisa de testes com diferentes modelos e comandos ambíguos.
 - [ ] **Documentação:** existem README e anotações no Obsidian, porém falta um guia completo de instalação, arquitetura e uso.
@@ -107,9 +182,9 @@ Ao selecionar o Ollama, o backend procura o executável em `AppData/Local/Progra
 - [ ] Adicionar operações como agrupar, somar, calcular média, mínimo, máximo e contagem.
 - [ ] Criar indicadores gerenciais e KPIs a partir dos dados.
 - [ ] Gerar gráficos, painéis e relatórios explicativos.
-- [ ] Permitir encadear várias ações em uma única conversa.
+- [x] Permitir encadear até cinco ações em uma única solicitação.
 - [ ] Adicionar histórico e opção clara de desfazer/refazer.
-- [ ] Implementar interpretação por ferramentas (*tool calling*) ou plano de ações, mantendo validação determinística antes de alterar dados.
+- [x] Implementar protocolo de ferramentas com validação determinística antes de alterar dados.
 - [x] Sinalizar qual backend está ativo: OpenAI ou Ollama.
 - [x] Mostrar estado de troca, conexão e diagnóstico básico da IA dentro do site.
 - [ ] Criar tratamento visual para arquivo inválido, planilha vazia e dados muito grandes.
@@ -145,6 +220,6 @@ Ao selecionar o Ollama, o backend procura o executável em `AppData/Local/Progra
 
 **Protótipo funcional para reorganização básica de uma planilha:** sim.  
 **Alternância entre OpenAI e Ollama:** implementada, com diagnóstico e cancelamento de requisições.  
-**Assistente conversacional completo:** ainda não.  
+**Assistente conversacional com histórico e ferramentas:** implementado para as quatro operações atuais.
 **Sistema gerencial com relatórios e apoio comprovado à decisão:** ainda não.  
 **Projeto pronto para apresentação científica final:** ainda não; precisa de avaliação experimental, resultados e documentação.
