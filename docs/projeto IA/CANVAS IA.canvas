@@ -1,47 +1,46 @@
 {
 	"nodes":[
-		{"id":"139aa3a90af40a9c","type":"group","x":600,"y":-1120,"width":1520,"height":1500,"color":"2","label":"check-list"},
+		{"id":"139aa3a90af40a9c","type":"group","x":600,"y":-1200,"width":2320,"height":1500,"color":"2","label":"check-list"},
 		{"id":"723590d7831f5d53","type":"text","text":"projeto IA\n","x":-160,"y":-1400,"width":250,"height":50,"color":"2"},
 		{"id":"a901c37ef4625b18","type":"file","file":"projeto IA/Análise e checklist SITE_IA.md","subpath":"#O que é o projeto","x":-1040,"y":-1245,"width":720,"height":245,"color":"6"},
 		{"id":"bc28e4107d9f536a","type":"file","file":"projeto IA/Análise e checklist SITE_IA.md","subpath":"#Como funciona atualmente","x":-1040,"y":-930,"width":720,"height":410,"color":"6"},
 		{"id":"8ee5f473f46ce95e","type":"file","file":"projeto IA/Objetivos ESPECÍFICIOS.md","x":165,"y":-1100,"width":400,"height":400,"color":"4"},
 		{"id":"014ba339d56c8548","type":"file","file":"projeto IA/Objetivo GERAL.md","x":-235,"y":-1100,"width":400,"height":400,"color":"4"},
 		{"id":"c25ffb6a011e566c","type":"file","file":"projeto IA/IAS imbutidas no projeto.md","x":-172,"y":-600,"width":675,"height":280,"color":"1"},
-		{"id":"d643f91a2087ce54","type":"file","file":"projeto IA/Análise e checklist SITE_IA.md","subpath":"#✅ Concluído","x":640,"y":-1100,"width":720,"height":560,"color":"4"},
-		{"id":"4ad862f173b59e0c","type":"file","file":"projeto IA/Análise e checklist SITE_IA.md","subpath":"#Estado resumido","x":-1040,"y":-450,"width":720,"height":210,"color":"2"},
-		{"id":"5f0a7c3d9e2b6418","type":"file","file":"projeto IA/Análise e checklist SITE_IA.md","subpath":"#🔄 Alternância entre as IAs","x":-1920,"y":-930,"width":720,"height":690,"color":"3"},
-		{"id":"f781c25e4930ad62","type":"file","file":"projeto IA/Análise e checklist SITE_IA.md","subpath":"#⚠️ Correções prioritárias","x":1380,"y":-1095,"width":720,"height":395,"color":"1"},
 		{"id":"958158d233cee221","type":"text","text":"check list organizacional","x":680,"y":-1400,"width":250,"height":50,"color":"2"},
-		{"id":"19bd43e807a6f251","type":"file","file":"projeto IA/Análise e checklist SITE_IA.md","subpath":"#⬜ Funcionalidades que ainda faltam","x":1380,"y":-630,"width":720,"height":470,"color":"1"},
-		{"id":"e5902ab74c816fd3","type":"file","file":"projeto IA/Análise e checklist SITE_IA.md","subpath":"#🟡 Parcialmente concluído","x":640,"y":-520,"width":720,"height":360,"color":"3"},
-		{"id":"2ce704b9185d63fa","type":"file","file":"projeto IA/Análise e checklist SITE_IA.md","subpath":"#🔬 Etapas para sustentar a inovação científica","x":640,"y":-120,"width":720,"height":480,"color":"5"},
-		{"id":"38f1a6dc925e074b","type":"file","file":"projeto IA/Análise e checklist SITE_IA.md","subpath":"#Ordem recomendada de execução","x":1380,"y":-120,"width":720,"height":240,"color":"5"}
-		,{"id":"71c4d8e29a05bf63","type":"group","x":-1920,"y":520,"width":4040,"height":1540,"color":"6","label":"Assistente conversacional com ferramentas"}
-		,{"id":"82d5e9f30b16ca74","type":"file","file":"projeto IA/Análise e checklist SITE_IA.md","subpath":"#💬 Conversa livre com a planilha","x":-1840,"y":620,"width":700,"height":450,"color":"6"}
-		,{"id":"93e6fa041c27db85","type":"file","file":"projeto IA/Análise e checklist SITE_IA.md","subpath":"#🧠 Histórico e contexto","x":-1080,"y":620,"width":700,"height":450,"color":"3"}
-		,{"id":"a4f70b152d38ec96","type":"file","file":"projeto IA/Análise e checklist SITE_IA.md","subpath":"#🛠️ Ferramentas da planilha","x":-320,"y":620,"width":700,"height":450,"color":"4"}
-		,{"id":"b5081c263e49fda7","type":"file","file":"projeto IA/Análise e checklist SITE_IA.md","subpath":"#🛡️ Validação e confirmação","x":440,"y":620,"width":700,"height":450,"color":"1"}
-		,{"id":"c6192d374f5a0eb8","type":"file","file":"projeto IA/Análise e checklist SITE_IA.md","subpath":"#⚖️ Compatibilidade entre OpenAI e Ollama","x":1200,"y":620,"width":820,"height":450,"color":"3"}
-		,{"id":"d72a3e48606b1fc9","type":"file","file":"projeto IA/Análise e checklist SITE_IA.md","subpath":"#🔁 Fluxo conversacional completo","x":-1080,"y":1140,"width":900,"height":760,"color":"2"}
-		,{"id":"e83b4f59717c20da","type":"file","file":"projeto IA/Análise e checklist SITE_IA.md","subpath":"#🧪 Como testar o assistente","x":-100,"y":1140,"width":900,"height":760,"color":"5"}
+		{"id":"4ad862f173b59e0c","type":"file","file":"projeto IA/Análise e checklist SITE_IA.md","subpath":"#Estado resumido","x":-532,"y":-225,"width":720,"height":210,"color":"2"},
+		{"id":"82d5e9f30b16ca74","type":"file","file":"projeto IA/Análise e checklist SITE_IA.md","subpath":"#💬 Conversa livre com a planilha","x":-1455,"y":-225,"width":700,"height":385,"color":"6"},
+		{"id":"b5081c263e49fda7","type":"file","file":"projeto IA/Análise e checklist SITE_IA.md","subpath":"#🛡️ Validação e confirmação","x":-780,"y":917,"width":700,"height":365,"color":"1"},
+		{"id":"93e6fa041c27db85","type":"file","file":"projeto IA/Análise e checklist SITE_IA.md","subpath":"#🧠 Histórico e contexto","x":-1680,"y":389,"width":700,"height":276,"color":"3"},
+		{"id":"a4f70b152d38ec96","type":"file","file":"projeto IA/Análise e checklist SITE_IA.md","subpath":"#🛠️ Ferramentas da planilha","x":-780,"y":360,"width":700,"height":335,"color":"4"},
+		{"id":"d72a3e48606b1fc9","type":"file","file":"projeto IA/Análise e checklist SITE_IA.md","subpath":"#🔁 Fluxo conversacional completo","x":95,"y":377,"width":710,"height":300,"color":"2"},
+		{"id":"e83b4f59717c20da","type":"file","file":"projeto IA/Análise e checklist SITE_IA.md","subpath":"#🧪 Como testar o assistente","x":95,"y":917,"width":710,"height":300,"color":"5"},
+		{"id":"c6192d374f5a0eb8","type":"file","file":"projeto IA/Análise e checklist SITE_IA.md","subpath":"#⚖️ Compatibilidade entre OpenAI e Ollama","x":-1680,"y":960,"width":760,"height":280,"color":"3"},
+		{"id":"d643f91a2087ce54","type":"file","file":"projeto IA/Análise e checklist SITE_IA.md","subpath":"#✅ Concluído","x":640,"y":-1180,"width":720,"height":1100,"color":"4"},
+		{"id":"f781c25e4930ad62","type":"file","file":"projeto IA/Análise e checklist SITE_IA.md","subpath":"#⚠️ Correções prioritárias","x":1380,"y":-1175,"width":720,"height":395,"color":"1"},
+		{"id":"19bd43e807a6f251","type":"file","file":"projeto IA/Análise e checklist SITE_IA.md","subpath":"#⬜ Funcionalidades que ainda faltam","x":1380,"y":-710,"width":720,"height":470,"color":"1"},
+		{"id":"5f0a7c3d9e2b6418","type":"file","file":"projeto IA/Análise e checklist SITE_IA.md","subpath":"#🔄 Alternância entre as IAs","x":-1920,"y":-1045,"width":720,"height":690,"color":"3"},
+		{"id":"38f1a6dc925e074b","type":"file","file":"projeto IA/Análise e checklist SITE_IA.md","subpath":"#Ordem recomendada de execução","x":640,"y":-15,"width":720,"height":240,"color":"5"},
+		{"id":"e5902ab74c816fd3","type":"file","file":"projeto IA/Análise e checklist SITE_IA.md","subpath":"#🟡 Parcialmente concluído","x":1380,"y":-195,"width":720,"height":360,"color":"3"},
+		{"id":"2ce704b9185d63fa","type":"file","file":"projeto IA/Análise e checklist SITE_IA.md","subpath":"#🔬 Etapas para sustentar a inovação científica","x":2160,"y":-1175,"width":720,"height":480,"color":"5"}
 	],
 	"edges":[
 		{"id":"6edda423bc792b7d","fromNode":"723590d7831f5d53","fromSide":"bottom","toNode":"014ba339d56c8548","toSide":"top","color":"4"},
 		{"id":"8e08088add87201f","fromNode":"8ee5f473f46ce95e","fromSide":"bottom","toNode":"c25ffb6a011e566c","toSide":"top","color":"1"},
 		{"id":"ad6c482cea530a5d","fromNode":"014ba339d56c8548","fromSide":"bottom","toNode":"c25ffb6a011e566c","toSide":"top","color":"1"},
 		{"id":"0a19882b8d91e8e7","fromNode":"a901c37ef4625b18","fromSide":"bottom","toNode":"bc28e4107d9f536a","toSide":"top","color":"6"},
-		{"id":"1658ea9ba0ab88b6","fromNode":"bc28e4107d9f536a","fromSide":"bottom","toNode":"4ad862f173b59e0c","toSide":"top","color":"2"},
+		{"id":"1658ea9ba0ab88b6","fromNode":"bc28e4107d9f536a","fromSide":"bottom","toNode":"4ad862f173b59e0c","toSide":"left","color":"2"},
 		{"id":"1bb37da4d63c1a75","fromNode":"723590d7831f5d53","fromSide":"right","toNode":"958158d233cee221","toSide":"left","color":"2"},
 		{"id":"3c3936d777da8c0c","fromNode":"723590d7831f5d53","fromSide":"left","toNode":"a901c37ef4625b18","toSide":"top","color":"6"},
 		{"id":"5ab9fd3b4243f57d","fromNode":"958158d233cee221","fromSide":"bottom","toNode":"139aa3a90af40a9c","toSide":"top","color":"2"},
 		{"id":"7db2c4914b833408","fromNode":"723590d7831f5d53","fromSide":"bottom","toNode":"8ee5f473f46ce95e","toSide":"top","color":"4"},
-		{"id":"93e1b5a7402cd68f","fromNode":"bc28e4107d9f536a","fromSide":"left","toNode":"5f0a7c3d9e2b6418","toSide":"right","color":"3","label":"OpenAI ⇄ Ollama"}
-		,{"id":"f94c506a828d31eb","fromNode":"bc28e4107d9f536a","fromSide":"bottom","toNode":"82d5e9f30b16ca74","toSide":"top","color":"6","label":"evolução do chat"}
-		,{"id":"0a5d617b939e42fc","fromNode":"82d5e9f30b16ca74","fromSide":"right","toNode":"93e6fa041c27db85","toSide":"left","color":"6"}
-		,{"id":"1b6e728ca4af530d","fromNode":"93e6fa041c27db85","fromSide":"right","toNode":"a4f70b152d38ec96","toSide":"left","color":"3"}
-		,{"id":"2c7f839db5b0641e","fromNode":"a4f70b152d38ec96","fromSide":"right","toNode":"b5081c263e49fda7","toSide":"left","color":"4"}
-		,{"id":"3d8094aec6c1752f","fromNode":"b5081c263e49fda7","fromSide":"right","toNode":"c6192d374f5a0eb8","toSide":"left","color":"1"}
-		,{"id":"4e91a5bfd7d28630","fromNode":"a4f70b152d38ec96","fromSide":"bottom","toNode":"d72a3e48606b1fc9","toSide":"top","color":"2"}
-		,{"id":"5fa2b6c0e8e39741","fromNode":"d72a3e48606b1fc9","fromSide":"right","toNode":"e83b4f59717c20da","toSide":"left","color":"5"}
+		{"id":"93e1b5a7402cd68f","fromNode":"bc28e4107d9f536a","fromSide":"left","toNode":"5f0a7c3d9e2b6418","toSide":"right","color":"3","label":"OpenAI ⇄ Ollama"},
+		{"id":"f94c506a828d31eb","fromNode":"bc28e4107d9f536a","fromSide":"bottom","toNode":"82d5e9f30b16ca74","toSide":"right","color":"6","label":"evolução do chat"},
+		{"id":"1b6e728ca4af530d","fromNode":"93e6fa041c27db85","fromSide":"right","toNode":"a4f70b152d38ec96","toSide":"left","color":"3"},
+		{"id":"10e51073d83b3e1a","fromNode":"82d5e9f30b16ca74","fromSide":"bottom","toNode":"93e6fa041c27db85","toSide":"top","color":"6"},
+		{"id":"cbedeac45812122e","fromNode":"a4f70b152d38ec96","fromSide":"bottom","toNode":"b5081c263e49fda7","toSide":"top","color":"4"},
+		{"id":"38479303bcf49d13","fromNode":"b5081c263e49fda7","fromSide":"left","toNode":"c6192d374f5a0eb8","toSide":"right","color":"1"},
+		{"id":"200646b6bb34ba91","fromNode":"a4f70b152d38ec96","fromSide":"right","toNode":"d72a3e48606b1fc9","toSide":"left","color":"2"},
+		{"id":"22079456af6e75ed","fromNode":"d72a3e48606b1fc9","fromSide":"bottom","toNode":"e83b4f59717c20da","toSide":"top","color":"5"}
 	]
 }

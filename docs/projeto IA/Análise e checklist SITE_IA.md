@@ -73,6 +73,16 @@ Ao selecionar o Ollama, o backend procura o executável em `AppData/Local/Progra
 - [x] Iniciar automaticamente o serviço do Ollama quando ele estiver instalado e inativo.
 - [x] Localizar automaticamente o verdadeiro cabeçalho de planilhas que possuem título ou linhas vazias no início.
 - [x] Ignorar cabeçalhos e linhas completamente vazios durante a importação.
+- [x] Permitir conversa livre sem obrigar a IA a alterar a planilha.
+- [x] Manter até 12 mensagens de histórico para dar contexto à conversa.
+- [x] Limitar o histórico e a amostra enviados aos provedores.
+- [x] Padronizar respostas como `mensagem` ou `acao` para as duas IAs.
+- [x] Permitir até cinco operações em uma única solicitação.
+- [x] Executar filtros e ordenações de forma encadeada.
+- [x] Exigir confirmação antes de renomear ou remover uma coluna.
+- [x] Bloquear o campo e o botão de envio enquanto a IA processa.
+- [x] Usar esquema estruturado e temperatura zero no Ollama.
+- [x] Exigir resposta de ação do Ollama quando houver um verbo explícito de alteração.
 - [x] Criar scripts `npm start`, `npm run start:ollama` e `npm run check`.
 - [x] Guardar a chave da API em `.env` e ignorar esse arquivo no Git.
 - [x] Tratar no backend erros de autenticação, limite e falta de créditos da OpenAI.
@@ -155,7 +165,6 @@ Inicie o backend com `npm.cmd start`, carregue uma planilha e teste:
 
 ## 🟡 Parcialmente concluído
 
-- [x] **Conversa livre com a IA:** o chat diferencia mensagens de ações e mantém contexto limitado da conversa.
 - [ ] **Uso da OpenAI:** a integração existe, mas depende de uma chave válida e saldo de API; o erro `429 insufficient_quota` impede requisições sem créditos.
 - [ ] **Uso do Ollama:** funciona localmente como intérprete de ações, possui validação de colunas e inicialização automática, mas ainda precisa de testes com diferentes modelos e comandos ambíguos.
 - [ ] **Documentação:** existem README e anotações no Obsidian, porém falta um guia completo de instalação, arquitetura e uso.
@@ -170,10 +179,10 @@ Inicie o backend com `npm.cmd start`, carregue uma planilha e teste:
 - [x] Impedir nomes de coluna vazios ou duplicados na renomeação.
 - [x] Tratar campos ausentes nas respostas do modelo para evitar erros com `trim()` ou conversões.
 - [x] Revisar o comportamento de “resetar” depois da remoção de uma coluna.
-- [ ] Desabilitar o envio ou impedir comandos duplicados enquanto a mesma solicitação estiver sendo processada.
+- [x] Desabilitar o envio e impedir comandos duplicados enquanto a mesma solicitação estiver sendo processada.
 - [ ] Revisar a geração do CSV para escapar corretamente vírgulas, aspas e quebras de linha.
 - [x] Aplicar no backend Ollama validação de ações, colunas e mensagens de indisponibilidade.
-- [ ] Corrigir a codificação dos textos antigos do Obsidian que aparecem como `NÃ£o`, `gestÃ£o` e semelhantes.
+- [x] Corrigir a codificação dos textos antigos do Obsidian que apareciam como `NÃ£o`, `gestÃ£o` e semelhantes.
 
 ## ⬜ Funcionalidades que ainda faltam
 
@@ -182,11 +191,7 @@ Inicie o backend com `npm.cmd start`, carregue uma planilha e teste:
 - [ ] Adicionar operações como agrupar, somar, calcular média, mínimo, máximo e contagem.
 - [ ] Criar indicadores gerenciais e KPIs a partir dos dados.
 - [ ] Gerar gráficos, painéis e relatórios explicativos.
-- [x] Permitir encadear até cinco ações em uma única solicitação.
-- [ ] Adicionar histórico e opção clara de desfazer/refazer.
-- [x] Implementar protocolo de ferramentas com validação determinística antes de alterar dados.
-- [x] Sinalizar qual backend está ativo: OpenAI ou Ollama.
-- [x] Mostrar estado de troca, conexão e diagnóstico básico da IA dentro do site.
+- [ ] Adicionar opção clara de desfazer/refazer alterações.
 - [ ] Criar tratamento visual para arquivo inválido, planilha vazia e dados muito grandes.
 - [ ] Criar testes unitários para cada ação e testes integrados do upload ao download.
 - [ ] Restringir CORS, validar tamanho das requisições e adicionar limite de uso.
@@ -209,8 +214,8 @@ Inicie o backend com `npm.cmd start`, carregue uma planilha e teste:
 
 ## Ordem recomendada de execução
 
-1. Testar o interruptor e todas as ações com OpenAI e Ollama.
-2. Impedir comandos duplicados e concluir a revisão da exportação CSV.
+1. Testar sistematicamente o interruptor, a conversa e todas as ações com OpenAI e Ollama.
+2. Criar testes automatizados e concluir a revisão da exportação CSV.
 3. Implementar agregações, KPIs, gráficos e relatórios.
 4. Criar testes automatizados e uma planilha-padrão de avaliação.
 5. Documentar instalação, privacidade e limitações.
@@ -220,6 +225,6 @@ Inicie o backend com `npm.cmd start`, carregue uma planilha e teste:
 
 **Protótipo funcional para reorganização básica de uma planilha:** sim.  
 **Alternância entre OpenAI e Ollama:** implementada, com diagnóstico e cancelamento de requisições.  
-**Assistente conversacional com histórico e ferramentas:** implementado para as quatro operações atuais.
+**Assistente conversacional com histórico e ferramentas:** implementado para as quatro operações atuais.  
 **Sistema gerencial com relatórios e apoio comprovado à decisão:** ainda não.  
 **Projeto pronto para apresentação científica final:** ainda não; precisa de avaliação experimental, resultados e documentação.
