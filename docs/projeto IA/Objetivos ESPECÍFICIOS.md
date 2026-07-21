@@ -1,0 +1,1 @@
+ Estudar a importância do processo de filtragem de dados no mercado; estudar como o conceito de maximização de lucros da microeconomia pode ser aplicado ao projeto; estudar se o projeto pode ser usado para fazer melhorias nos processos diários de gestão; desenvolver um protótipo onde a IA atue em uma base de dados, exemplificando o projeto.

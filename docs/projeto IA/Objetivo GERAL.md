@@ -1,0 +1,1 @@
+Entender a importância da gestão eficiente de dados e como ela impacta diretamente na maximização de lucros das empresas por meio da eficiência dos processos de tomadas de decisões. - Desenvolver um modelo que gera soluções de dados personalizados para tomada de decisões gerenciais.
