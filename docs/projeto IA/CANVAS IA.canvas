@@ -22,7 +22,8 @@
 		{"id":"5f0a7c3d9e2b6418","type":"file","file":"projeto IA/Análise e checklist SITE_IA.md","subpath":"#🔄 Alternância entre as IAs","x":-1920,"y":-1045,"width":720,"height":690,"color":"3"},
 		{"id":"38f1a6dc925e074b","type":"file","file":"projeto IA/Análise e checklist SITE_IA.md","subpath":"#Ordem recomendada de execução","x":640,"y":-15,"width":720,"height":240,"color":"5"},
 		{"id":"e5902ab74c816fd3","type":"file","file":"projeto IA/Análise e checklist SITE_IA.md","subpath":"#🟡 Parcialmente concluído","x":1380,"y":-195,"width":720,"height":360,"color":"3"},
-		{"id":"2ce704b9185d63fa","type":"file","file":"projeto IA/Análise e checklist SITE_IA.md","subpath":"#🔬 Etapas para sustentar a inovação científica","x":2160,"y":-1175,"width":720,"height":480,"color":"5"}
+		{"id":"2ce704b9185d63fa","type":"file","file":"projeto IA/Análise e checklist SITE_IA.md","subpath":"#🔬 Etapas para sustentar a inovação científica","x":2160,"y":-1175,"width":720,"height":480,"color":"5"},
+		{"id":"7a3f0c91d8426e5b","type":"file","file":"projeto IA/Análise e checklist SITE_IA.md","subpath":"#📘 README e documentação","x":2160,"y":-625,"width":720,"height":500,"color":"6"}
 	],
 	"edges":[
 		{"id":"6edda423bc792b7d","fromNode":"723590d7831f5d53","fromSide":"bottom","toNode":"014ba339d56c8548","toSide":"top","color":"4"},
@@ -41,6 +42,7 @@
 		{"id":"cbedeac45812122e","fromNode":"a4f70b152d38ec96","fromSide":"bottom","toNode":"b5081c263e49fda7","toSide":"top","color":"4"},
 		{"id":"38479303bcf49d13","fromNode":"b5081c263e49fda7","fromSide":"left","toNode":"c6192d374f5a0eb8","toSide":"right","color":"1"},
 		{"id":"200646b6bb34ba91","fromNode":"a4f70b152d38ec96","fromSide":"right","toNode":"d72a3e48606b1fc9","toSide":"left","color":"2"},
-		{"id":"22079456af6e75ed","fromNode":"d72a3e48606b1fc9","fromSide":"bottom","toNode":"e83b4f59717c20da","toSide":"top","color":"5"}
+		{"id":"22079456af6e75ed","fromNode":"d72a3e48606b1fc9","fromSide":"bottom","toNode":"e83b4f59717c20da","toSide":"top","color":"5"},
+		{"id":"6b8d2e47f901ac35","fromNode":"2ce704b9185d63fa","fromSide":"bottom","toNode":"7a3f0c91d8426e5b","toSide":"top","color":"6","label":"documentação do protótipo"}
 	]
 }

@@ -1,1 +1,8 @@
- Estudar a importância do processo de filtragem de dados no mercado; estudar como o conceito de maximização de lucros da microeconomia pode ser aplicado ao projeto; estudar se o projeto pode ser usado para fazer melhorias nos processos diários de gestão; desenvolver um protótipo onde a IA atue em uma base de dados, exemplificando o projeto.
+# Objetivos específicos
+
+- Estudar a importância da organização e filtragem de dados em processos de gestão.
+- Desenvolver um protótipo no qual a IA interprete comandos em linguagem natural sobre uma planilha.
+- Comparar um provedor remoto, OpenAI, com um modelo local executado pelo Ollama.
+- Avaliar precisão, tempo, erros, correções e facilidade de uso em tarefas definidas.
+- Investigar se o protótipo pode contribuir para processos cotidianos de análise e tomada de decisão.
+- Relacionar os resultados ao conceito econômico de maximização de lucros somente quando houver evidência experimental suficiente.

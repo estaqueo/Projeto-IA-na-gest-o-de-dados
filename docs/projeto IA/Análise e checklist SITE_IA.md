@@ -5,7 +5,7 @@ tags:
   - inteligência-artificial
   - checklist
 status: em-desenvolvimento
-atualizado: 2026-07-21
+atualizado: 2026-08-02
 ---
 
 # SITE_IA — explicação e checklist
@@ -87,6 +87,29 @@ Ao selecionar o Ollama, o backend procura o executável em `AppData/Local/Progra
 - [x] Guardar a chave da API em `.env` e ignorar esse arquivo no Git.
 - [x] Tratar no backend erros de autenticação, limite e falta de créditos da OpenAI.
 - [x] Inicializar o repositório Git e configurar o repositório remoto.
+- [x] Reestruturar o README em UTF-8 com apresentação, objetivo, arquitetura, requisitos, instalação, configuração e uso.
+- [x] Documentar no README as funcionalidades, limitações, segurança, avaliação científica e próximas etapas.
+- [x] Registrar que a OpenAI recebe comando, histórico, colunas e até 20 linhas de amostra.
+
+## 📘 README e documentação
+
+O `README.md` foi revisado para funcionar como documentação técnica e acadêmica inicial do Fólio. Ele não substitui o artigo ou relatório científico, mas permite que professores, avaliadores, desenvolvedores e usuários compreendam o propósito do protótipo e consigam executá-lo.
+
+O documento agora reúne:
+
+- descrição curta, objetivo e estado acadêmico do projeto;
+- funcionalidades implementadas e limitações atuais;
+- fluxo entre usuário, navegador, backend, IA e planilha;
+- diagrama da arquitetura e explicação dos arquivos principais;
+- tecnologias, requisitos, instalação e configuração segura do `.env`;
+- comandos de execução e fluxo de utilização;
+- exemplos de perguntas e alterações compatíveis com OpenAI e Ollama;
+- endpoints do backend e operações estruturadas permitidas;
+- proteção da chave, confirmação de ações e aviso sobre envio de amostras à OpenAI;
+- proposta de avaliação acadêmica e roadmap.
+
+> [!important] Escopo acadêmico
+> O README apresenta o software e sua reprodutibilidade. Fundamentação teórica, metodologia experimental, resultados, discussão e referências deverão permanecer no artigo ou relatório acadêmico.
 
 ## 💬 Conversa livre com a planilha
 
@@ -167,9 +190,9 @@ Inicie o backend com `npm.cmd start`, carregue uma planilha e teste:
 
 - [ ] **Uso da OpenAI:** a integração existe, mas depende de uma chave válida e saldo de API; o erro `429 insufficient_quota` impede requisições sem créditos.
 - [ ] **Uso do Ollama:** funciona localmente como intérprete de ações, possui validação de colunas e inicialização automática, mas ainda precisa de testes com diferentes modelos e comandos ambíguos.
-- [ ] **Documentação:** existem README e anotações no Obsidian, porém falta um guia completo de instalação, arquitetura e uso.
-- [ ] **Versionamento:** o Git está configurado, mas há alterações locais em `README.md` e `script.js` que precisam ser revisadas e publicadas.
-- [ ] **Privacidade:** com o Ollama os dados podem permanecer locais; com a OpenAI, amostras e nomes de colunas são enviados à API e isso deve ser informado ao usuário.
+- [ ] **Documentação:** o README já contém instalação, arquitetura, uso, segurança e limitações; ainda faltam capturas de tela, resultados experimentais e a documentação acadêmica final.
+- [ ] **Versionamento:** o Git está configurado, mas as alterações locais em `README.md` e `.gitignore` ainda precisam ser commitadas e enviadas ao GitHub.
+- [ ] **Privacidade:** o README já informa o envio de contexto à OpenAI; ainda falta apresentar esse aviso de maneira visível na interface antes do uso do provedor remoto.
 
 ## ⚠️ Correções prioritárias
 
@@ -180,7 +203,7 @@ Inicie o backend com `npm.cmd start`, carregue uma planilha e teste:
 - [x] Tratar campos ausentes nas respostas do modelo para evitar erros com `trim()` ou conversões.
 - [x] Revisar o comportamento de “resetar” depois da remoção de uma coluna.
 - [x] Desabilitar o envio e impedir comandos duplicados enquanto a mesma solicitação estiver sendo processada.
-- [ ] Revisar a geração do CSV para escapar corretamente vírgulas, aspas e quebras de linha.
+- [ ] Revisar a geração do CSV para escapar também os cabeçalhos e validar vírgulas, aspas e quebras de linha em todos os campos.
 - [x] Aplicar no backend Ollama validação de ações, colunas e mensagens de indisponibilidade.
 - [x] Corrigir a codificação dos textos antigos do Obsidian que apareciam como `NÃ£o`, `gestÃ£o` e semelhantes.
 
@@ -218,7 +241,7 @@ Inicie o backend com `npm.cmd start`, carregue uma planilha e teste:
 2. Criar testes automatizados e concluir a revisão da exportação CSV.
 3. Implementar agregações, KPIs, gráficos e relatórios.
 4. Criar testes automatizados e uma planilha-padrão de avaliação.
-5. Documentar instalação, privacidade e limitações.
+5. Adicionar capturas de tela, aviso de privacidade na interface e resultados dos testes à documentação.
 6. Executar o experimento científico e escrever os resultados no artigo.
 
 ## Estado resumido
@@ -227,4 +250,6 @@ Inicie o backend com `npm.cmd start`, carregue uma planilha e teste:
 **Alternância entre OpenAI e Ollama:** implementada, com diagnóstico e cancelamento de requisições.  
 **Assistente conversacional com histórico e ferramentas:** implementado para as quatro operações atuais.  
 **Sistema gerencial com relatórios e apoio comprovado à decisão:** ainda não.  
-**Projeto pronto para apresentação científica final:** ainda não; precisa de avaliação experimental, resultados e documentação.
+**README técnico e acadêmico inicial:** concluído; ainda pode receber imagens e resultados futuros.
+
+**Projeto pronto para apresentação científica final:** ainda não; precisa de avaliação experimental, resultados e documentação acadêmica final.
