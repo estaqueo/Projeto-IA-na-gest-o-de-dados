@@ -3,7 +3,7 @@
 <head>
 <meta charset="UTF-8">
 <meta name="viewport" content="width=device-width, initial-scale=1.0">
-<title>Chat — Fólio</title>
+<title>Chat — SITE IA</title>
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link href="https://fonts.googleapis.com/css2?family=Fraunces:ital,wght@0,600;0,700;1,600&family=Inter:wght@400;500;600&family=IBM+Plex+Mono:wght@400;500;600&display=swap" rel="stylesheet">
 <link rel="stylesheet" href="style.css">
@@ -14,18 +14,18 @@
 
 <header class="site-header">
   <a class="logo" href="index.html">
-    <span class="logo-mark">Fólio</span>
-    <span class="logo-sub">dados · IA</span>
+    <span class="logo-mark">assistente</span>
+    <span class="logo-sub">· dados · IA</span>
   </a>
   <nav class="header-nav">
     <div class="ai-switch-wrap">
-      <span class="ai-provider" id="openai-label">OpenAI</span>
+      <span class="ai-provider" id="openai-label">Nuvem</span>
       <label class="ai-switch" aria-label="Alternar entre OpenAI e Ollama">
         <input type="checkbox" id="ai-switch" checked>
         <span class="ai-slider"></span>
       </label>
-      <span class="ai-provider active" id="ollama-label">Ollama</span>
-      <span class="ai-status" id="ai-status">Ollama</span>
+      <span class="ai-provider active" id="ollama-label">Local</span>
+      <span class="ai-status" id="ai-status">Local</span>
     </div>
     <a href="index.html">← Início</a>
   </nav>
@@ -62,10 +62,10 @@
   <section class="chat-panel">
     <div class="chat-log" id="chat-log">
       <div class="msg bot">
-        <span class="tag">Fólio</span>
-        Olá! Sou o assistente do Fólio. Posso conversar sobre os dados, responder perguntas
+        <span class="tag">SITE IA</span>
+        Olá! Sou o assistente de IA na gestão de informações. Posso conversar sobre os dados, responder perguntas
         e reorganizar a planilha quando você pedir — por exemplo: <em>“o que estes dados mostram?”</em>
-        ou <em>“filtre as camisas e ordene pelo lucro”</em>.
+        ou <em>“filtre os ativos e ordene pelo lucro”</em>.
       </div>
     </div>
 
@@ -73,6 +73,9 @@
       <button class="chip" data-cmd="ordenar">ordenar por…</button>
       <button class="chip" data-cmd="filtrar">filtrar onde…</button>
       <button class="chip" data-cmd="renomear">renomear coluna…</button>
+      <button class="chip" data-cmd="somar">somar coluna…</button>
+      <button class="chip" data-cmd="grafico">criar gráfico…</button>
+      <button class="chip" data-cmd="pizza">gráfico de pizza…</button>
       <button class="chip" data-cmd="analisar">analisar dados…</button>
       <button class="chip" data-cmd="resetar">resetar</button>
     </div>
@@ -86,6 +89,6 @@
 
 </div>
 
-<script src="script.js"></script>
+<script src="script.js?v=20260809-2"></script>
 </body>
 </html>

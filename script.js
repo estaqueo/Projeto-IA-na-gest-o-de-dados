@@ -4,10 +4,7 @@
      1) A pequena animação da tabela na página inicial.
      2) Toda a lógica do chat: upload, leitura de planilha,
         prévia da tabela e os comandos de reorganização.
-
-   Comentado em português, pensado para quem está estudando
-   HTML/CSS/JS e vai plugar uma IA de verdade depois.
-   ============================================================ */
+*/
 
 /* ------------------------------------------------------------
    1) ANIMAÇÃO DA PÁGINA INICIAL
@@ -94,16 +91,23 @@
   let controladorIA = null;
   let mudandoIA = false;
   let processandoIA = false;
+  let confirmacaoPendente = false;
   let historicoConversa = [];
 
   const MAX_LINHAS_PREVIEW = 200; // evita travar o navegador com planilhas enormes
+  const MAX_TAMANHO_ARQUIVO = 15 * 1024 * 1024;
+  const MAX_LINHAS_ARQUIVO = 50000;
+  const MAX_COLUNAS_ARQUIVO = 200;
 
   /* ================= CONFIGURAÇÃO DA IA =================
      Deixe USAR_IA em false para usar só os comandos locais (regex).
      Quando tiver o backend do server-example.js rodando, troque
      para true e ajuste o ENDPOINT_IA se necessário. */
   const USAR_IA = true;
-  const ENDPOINT_IA = "http://localhost:3000/api/reorganizar";
+  const API_BASE = window.location.protocol === "http:" || window.location.protocol === "https:"
+    ? window.location.origin
+    : "http://localhost:3100";
+  const ENDPOINT_IA = `${API_BASE}/api/reorganizar`;
   /* ========================================================= */
 
   aiSwitch.checked = provedorIA === "ollama";
@@ -118,15 +122,15 @@
     aiSwitch.disabled = true;
     aiStatus.textContent = "Mudando de IA…";
     aiStatus.className = "ai-status changing";
-    adicionarMensagem("bot", `Mudando de IA para <strong>${novo === "ollama" ? "Ollama" : "OpenAI"}</strong>…`);
+    adicionarMensagem("bot", `Mudando de IA para <strong>${novo === "ollama" ? "Local" : "Nuvem"}</strong>…`);
     try {
-      const resposta = await fetch(`http://localhost:3000/api/saude?provedor=${novo}`);
+      const resposta = await fetch(`${API_BASE}/api/saude?provedor=${novo}`);
       const corpo = await resposta.json().catch(() => ({}));
       if (!resposta.ok || !corpo.ok) throw new Error(corpo.motivo || "Provedor indisponível.");
       provedorIA = novo;
       localStorage.setItem("folio-provedor-ia", provedorIA);
       atualizarVisualProvedor();
-      adicionarMensagem("bot", `<strong>${novo === "ollama" ? "Ollama" : "OpenAI"}</strong> está pronto para receber comandos.`);
+      adicionarMensagem("bot", `<strong>${novo === "ollama" ? "Local" : "Nuvem"}</strong> está pronta para receber comandos.`);
     } catch (erro) {
       provedorIA = anterior;
       aiSwitch.checked = anterior === "ollama";
@@ -142,12 +146,12 @@
   function atualizarVisualProvedor(erro = "") {
     openaiLabel.classList.toggle("active", provedorIA === "openai");
     ollamaLabel.classList.toggle("active", provedorIA === "ollama");
-    aiStatus.textContent = erro ? "Indisponível" : (provedorIA === "ollama" ? "Ollama" : "OpenAI");
+    aiStatus.textContent = erro ? "Indisponível" : (provedorIA === "ollama" ? "IA Local" : "IA Nuvem");
     aiStatus.className = erro ? "ai-status error" : "ai-status";
   }
 
   function atualizarControlesChat() {
-    const bloqueado = mudandoIA || processandoIA || !colunas.length;
+    const bloqueado = mudandoIA || processandoIA || confirmacaoPendente || !colunas.length;
     chatInput.disabled = bloqueado;
     chatSubmit.disabled = bloqueado;
   }
@@ -188,6 +192,15 @@
   /* ---------- leitura do arquivo (CSV ou Excel) via SheetJS ---------- */
 
   function carregarArquivo(arquivo) {
+    const extensao = arquivo.name.split(".").pop()?.toLowerCase();
+    if (!["csv", "xlsx", "xls"].includes(extensao)) {
+      adicionarMensagem("bot", "Formato não aceito. Envie um arquivo CSV, XLSX ou XLS.");
+      return;
+    }
+    if (arquivo.size > MAX_TAMANHO_ARQUIVO) {
+      adicionarMensagem("bot", `O arquivo excede o limite de ${MAX_TAMANHO_ARQUIVO / 1024 / 1024} MB.`);
+      return;
+    }
     const leitor = new FileReader();
     leitor.onload = evento => {
       try {
@@ -198,6 +211,7 @@
         // header:1 -> array de arrays, assim preservamos a ordem das colunas
         const linhasBrutas = XLSX.utils.sheet_to_json(primeiraAba, { header: 1, defval: "" });
         if (linhasBrutas.length === 0) throw new Error("Planilha vazia.");
+        if (linhasBrutas.length > MAX_LINHAS_ARQUIVO) throw new Error(`A planilha excede o limite de ${MAX_LINHAS_ARQUIVO} linhas.`);
 
         // Algumas planilhas têm título e linhas vazias antes do cabeçalho.
         // Usamos a primeira linha com o maior número de células preenchidas.
@@ -229,6 +243,7 @@
           colunas.push(nome);
           indicesColunas.push(indice);
         });
+        if (colunas.length > MAX_COLUNAS_ARQUIVO) throw new Error(`A planilha excede o limite de ${MAX_COLUNAS_ARQUIVO} colunas.`);
         colunasOriginais = [...colunas];
         const registros = linhasBrutas.slice(indiceCabecalho + 1).filter(linha =>
           indicesColunas.some(indice => String(linha[indice] ?? "").trim() !== "")
@@ -249,10 +264,10 @@
         renderizarTabela(dadosAtuais);
         habilitarChat();
 
-        adicionarMensagem("bot", `Arquivo <strong>${arquivo.name}</strong> carregado: ${registros.length}
-          linhas e ${colunas.length} colunas (${colunas.join(", ")}). O que você quer fazer com ele?`);
+        adicionarMensagem("bot", `Arquivo <strong>${escapeHTML(arquivo.name)}</strong> carregado: ${registros.length}
+          linhas e ${colunas.length} colunas (${colunas.map(escapeHTML).join(", ")}). O que você quer fazer com ele?`);
       } catch (erro) {
-        adicionarMensagem("bot", `Não consegui ler esse arquivo. Confirme se é um CSV ou Excel válido. (${erro.message})`);
+        adicionarMensagem("bot", `Não consegui ler esse arquivo. Confirme se é um CSV ou Excel válido. (${escapeHTML(erro.message)})`);
       }
     };
     leitor.readAsArrayBuffer(arquivo);
@@ -290,12 +305,20 @@
       .replaceAll(">", "&gt;");
   }
 
+  function normalizarTexto(valor) {
+    return String(valor || "")
+      .normalize("NFD")
+      .replace(/[\u0300-\u036f]/g, "")
+      .trim()
+      .toLowerCase();
+  }
+
   /* ---------- habilita o campo de chat depois do upload ---------- */
 
   function habilitarChat() {
-    chatInput.disabled = false;
     chatInput.placeholder = "Ex.: ordene por preço, decrescente";
     hintChips.style.display = "flex";
+    atualizarControlesChat();
   }
 
   /* ---------- mensagens do chat ---------- */
@@ -303,7 +326,7 @@
   function adicionarMensagem(tipo, textoHTML) {
     const div = document.createElement("div");
     div.className = `msg ${tipo}`;
-    const rotulo = tipo === "bot" ? "Fólio" : "Você";
+    const rotulo = tipo === "bot" ? "SITE IA" : "Você";
     div.innerHTML = `<span class="tag">${rotulo}</span>${textoHTML}`;
     chatLog.appendChild(div);
     chatLog.scrollTop = chatLog.scrollHeight;
@@ -326,6 +349,9 @@
       ordenar:  "ordenar por ",
       filtrar:  "filtrar onde ",
       renomear: "renomear coluna ",
+      somar:    "somar a coluna ",
+      grafico:  "criar gráfico de barras de ",
+      pizza:    "criar gráfico de pizza de ",
       analisar:  "o que você observa nestes dados?",
       resetar:  "resetar",
     };
@@ -362,24 +388,10 @@
 
     const comando = comandoOriginal.toLowerCase();
 
-    // comandos que não precisam de IA nem de regex, tratamos direto
-    if (/^resetar|restaurar/.test(comando)) {
-      colunas = [...colunasOriginais];
-      dadosAtuais = dadosOriginais.map(linha => ({ ...linha }));
-      renderizarTabela(dadosAtuais);
-      adicionarMensagem("bot", "Pronto, voltei aos dados originais.");
-      registrarHistorico("usuario", comandoOriginal);
-      registrarHistorico("assistente", "Restaurei os dados originais da planilha.");
-      return;
-    }
-    if (/^baixar|download/.test(comando)) {
-      baixarCSV();
-      registrarHistorico("usuario", comandoOriginal);
-      registrarHistorico("assistente", "Preparei o download da planilha atual em CSV.");
-      return;
-    }
+    // As funções conhecidas usam o interpretador local estável. A IA fica
+    // responsável por conversas e pedidos que não correspondem a uma função.
+    if (await tentarExecutarComandoDireto(comandoOriginal)) return;
 
-    // >>> É AQUI QUE A IA ENTRA <<<
     if (USAR_IA) {
       processandoIA = true;
       atualizarControlesChat();
@@ -407,7 +419,7 @@
           adicionarMensagem("bot", "A solicitação anterior foi cancelada durante a troca de IA.");
           return;
         }
-        adicionarMensagem("bot", `Não consegui falar com a IA agora (${erro.message}). Tente um comando direto, como "ordenar por ${colunas[0]}".`);
+        adicionarMensagem("bot", `Não consegui falar com a IA agora (${escapeHTML(erro.message)}). Tente um comando direto, como "ordenar por ${escapeHTML(colunas[0])}".`);
       } finally {
         processandoIA = false;
         atualizarControlesChat();
@@ -449,11 +461,141 @@
       return;
     }
 
+    m = comando.match(/som(ar|e)\s+(a\s+)?coluna\s+(.+)$/);
+    if (m) {
+      const coluna = encontrarColuna(m[3]);
+      if (!coluna) return colunaNaoEncontrada(m[3]);
+      aplicarAcao({ acao: "somar", coluna });
+      return;
+    }
+
+    m = comando.match(/criar\s+gr[aá]fico(?:\s+de\s+(barras|linha))?\s+de\s+(.+?)(?:\s+por\s+(.+))?$/);
+    if (m) {
+      const coluna = encontrarColuna(m[2]);
+      const colunaCategoria = m[3] ? encontrarColuna(m[3]) : null;
+      if (!coluna) return colunaNaoEncontrada(m[2]);
+      if (m[3] && !colunaCategoria) return colunaNaoEncontrada(m[3]);
+      aplicarAcao({ acao: "criar_grafico", coluna, colunaCategoria, tipoGrafico: m[1] || "barras" });
+      return;
+    }
+
     // comando não reconhecido
     adicionarMensagem("bot", `Ainda não entendi esse pedido. Tente algo como:
-      <br>· "ordenar por ${colunas[0]}"
-      <br>· "filtrar onde ${colunas[0]} contém ..."
-      <br>· "renomear coluna ${colunas[0]} para ..."`);
+      <br>· "ordenar por ${escapeHTML(colunas[0])}"
+      <br>· "filtrar onde ${escapeHTML(colunas[0])} contém ..."
+      <br>· "renomear coluna ${escapeHTML(colunas[0])} para ..."
+      <br>· "somar a coluna ${escapeHTML(colunas[0])}"
+      <br>· "criar gráfico de barras de ${escapeHTML(colunas[0])}"`);
+  }
+
+  async function tentarExecutarComandoDireto(comandoOriginal) {
+    const texto = String(comandoOriginal || "").trim();
+    const simples = texto.normalize("NFD").replace(/[\u0300-\u036f]/g, "").toLowerCase();
+    let correspondencia;
+    let acao;
+
+    if (/^(resetar|restaurar)(\s+(a\s+)?planilha)?[.!?]*$/.test(simples)) {
+      aplicarAcao({ acao: "resetar" });
+      registrarHistorico("usuario", texto);
+      registrarHistorico("assistente", "Restaurei os dados originais da planilha.");
+      return true;
+    }
+
+    if (/^(baixar|download)(\s+(a\s+)?planilha|\s+csv)?[.!?]*$/.test(simples)) {
+      aplicarAcao({ acao: "baixar" });
+      registrarHistorico("usuario", texto);
+      registrarHistorico("assistente", "Preparei o download da planilha atual em CSV.");
+      return true;
+    }
+
+    if (/^(analisar|analise|resumir|resuma)(\s+(os\s+)?dados|\s+a\s+planilha)?[.!?]*$/.test(simples)) {
+      registrarHistorico("usuario", texto);
+      analisarDados();
+      return true;
+    }
+
+    correspondencia = texto.match(/^(?:somar|some)\s+(?:a\s+)?(?:coluna\s+)?(.+?)[.!?]*$/i);
+    if (correspondencia) {
+      const coluna = encontrarColuna(correspondencia[1]);
+      if (!coluna) colunaNaoEncontrada(correspondencia[1]);
+      else aplicarAcao({ acao: "somar", coluna });
+      registrarHistorico("usuario", texto);
+      registrarHistorico("assistente", coluna ? `Somei a coluna ${coluna}.` : "A coluna solicitada não foi encontrada.");
+      return true;
+    }
+
+    correspondencia = texto.match(/^(?:ordenar|ordene)\s+(?:a\s+planilha\s+)?(?:por|pela(?:\s+coluna)?)\s+(.+?)[.!?]*$/i);
+    if (correspondencia) {
+      const decrescente = /(?:\s|,)(?:em\s+ordem\s+)?(?:decrescente|desc)\s*[.!?]*$/i.test(correspondencia[1]);
+      const nomeColuna = correspondencia[1].replace(/(?:\s|,)(?:em\s+ordem\s+)?(?:crescente|decrescente|asc|desc)\s*[.!?]*$/i, "").trim();
+      const coluna = encontrarColuna(nomeColuna);
+      if (!coluna) colunaNaoEncontrada(nomeColuna);
+      else aplicarAcao({ acao: "ordenar", coluna, ordem: decrescente ? "desc" : "asc" });
+      registrarHistorico("usuario", texto);
+      registrarHistorico("assistente", coluna ? `Ordenei por ${coluna}.` : "A coluna solicitada não foi encontrada.");
+      return true;
+    }
+
+    correspondencia = texto.match(/^(?:filtrar|filtre)\s+(?:onde\s+|a\s+coluna\s+)?(.+?)\s+(?:é|e|contém|contem|=)\s+(.+?)[.!?]*$/i);
+    if (correspondencia) {
+      const coluna = encontrarColuna(correspondencia[1]);
+      if (!coluna) colunaNaoEncontrada(correspondencia[1]);
+      else aplicarAcao({ acao: "filtrar", coluna, valor: correspondencia[2].trim() });
+      registrarHistorico("usuario", texto);
+      registrarHistorico("assistente", coluna ? `Filtrei a coluna ${coluna}.` : "A coluna solicitada não foi encontrada.");
+      return true;
+    }
+
+    correspondencia = texto.match(/^(?:renomear|renomeie)\s+(?:a\s+)?coluna\s+(.+?)\s+para\s+(.+?)[.!?]*$/i);
+    if (correspondencia) {
+      const coluna = encontrarColuna(correspondencia[1]);
+      if (!coluna) colunaNaoEncontrada(correspondencia[1]);
+      else {
+        acao = { acao: "renomear", coluna, novoNome: correspondencia[2].trim() };
+        if (await solicitarConfirmacao([acao])) aplicarAcao(acao);
+      }
+      registrarHistorico("usuario", texto);
+      registrarHistorico("assistente", coluna ? `Pedido de renomeação da coluna ${coluna}.` : "A coluna solicitada não foi encontrada.");
+      return true;
+    }
+
+    correspondencia = texto.match(/^(?:remover|remova|excluir|exclua)\s+(?:a\s+)?coluna\s+(.+?)[.!?]*$/i);
+    if (correspondencia) {
+      const coluna = encontrarColuna(correspondencia[1]);
+      if (!coluna) colunaNaoEncontrada(correspondencia[1]);
+      else {
+        acao = { acao: "remover", coluna };
+        if (await solicitarConfirmacao([acao])) aplicarAcao(acao);
+      }
+      registrarHistorico("usuario", texto);
+      registrarHistorico("assistente", coluna ? `Pedido de remoção da coluna ${coluna}.` : "A coluna solicitada não foi encontrada.");
+      return true;
+    }
+
+    if (/^(?:criar|crie|gerar|gere)\s+(?:um\s+)?gr[aá]fico\s+de\s+pizza\b/i.test(texto)) {
+      const colunasPizza = colunas.filter(coluna => simples.includes(
+        coluna.normalize("NFD").replace(/[\u0300-\u036f]/g, "").toLowerCase()
+      ));
+      if (colunasPizza.length < 2) adicionarMensagem("bot", "Informe pelo menos duas colunas numéricas para o gráfico de pizza.");
+      else aplicarAcao({ acao: "criar_grafico", coluna: colunasPizza[0], colunas: colunasPizza, tipoGrafico: "pizza" });
+      registrarHistorico("usuario", texto);
+      registrarHistorico("assistente", "Processei o pedido de gráfico de pizza.");
+      return true;
+    }
+
+    correspondencia = texto.match(/^(?:criar|crie|gerar|gere)\s+(?:um\s+)?gr[aá]fico(?:\s+de\s+(barras|linha))?\s+de\s+(.+?)(?:\s+por\s+(.+?))?[.!?]*$/i);
+    if (correspondencia) {
+      const coluna = encontrarColuna(correspondencia[2]);
+      const colunaCategoria = correspondencia[3] ? encontrarColuna(correspondencia[3]) : null;
+      if (!coluna) colunaNaoEncontrada(correspondencia[2]);
+      else if (correspondencia[3] && !colunaCategoria) colunaNaoEncontrada(correspondencia[3]);
+      else aplicarAcao({ acao: "criar_grafico", coluna, colunaCategoria, tipoGrafico: correspondencia[1] || "barras" });
+      registrarHistorico("usuario", texto);
+      registrarHistorico("assistente", coluna ? `Criei um gráfico usando ${coluna}.` : "A coluna solicitada não foi encontrada.");
+      return true;
+    }
+
+    return false;
   }
 
   /* ----------------------------------------------------------
@@ -474,10 +616,19 @@
     if (operacao.acao === "filtrar") return `Filtrar “${operacao.coluna}” por “${operacao.valor}”`;
     if (operacao.acao === "renomear") return `Renomear “${operacao.coluna}” para “${operacao.novoNome}”`;
     if (operacao.acao === "remover") return `Remover a coluna “${operacao.coluna}”`;
+    if (operacao.acao === "somar") return `Somar os valores da coluna “${operacao.coluna}”`;
+    if (operacao.acao === "criar_grafico") {
+      const nomes = Array.isArray(operacao.colunas) && operacao.colunas.length ? operacao.colunas.join(", ") : operacao.coluna;
+      return `Criar gráfico de ${operacao.tipoGrafico || "barras"} com “${nomes}”`;
+    }
+    if (operacao.acao === "resetar") return "Restaurar os dados originais da planilha";
+    if (operacao.acao === "baixar") return "Baixar a planilha atual em CSV";
     return "Operação desconhecida";
   }
 
   function solicitarConfirmacao(operacoes) {
+    confirmacaoPendente = true;
+    atualizarControlesChat();
     return new Promise(resolve => {
       const itens = operacoes.map(op => `<li>${escapeHTML(descreverOperacao(op))}</li>`).join("");
       const mensagem = adicionarMensagem("bot", `Confirme as alterações antes de continuar:<ul>${itens}</ul>`);
@@ -498,6 +649,8 @@
         confirmar.disabled = true;
         cancelar.disabled = true;
         acoes.classList.add("answered");
+        confirmacaoPendente = false;
+        atualizarControlesChat();
         resolve(valor);
       };
       confirmar.addEventListener("click", () => finalizar(true), { once: true });
@@ -511,8 +664,24 @@
       return;
     }
 
-    if (acao.acao === "erro") {
+    const nomeAcao = String(acao.acao).trim().toLowerCase().replace(/[ -]+/g, "_");
+
+    if (nomeAcao === "erro") {
       adicionarMensagem("bot", escapeHTML(acao.motivo || "O pedido não pôde ser executado."));
+      return;
+    }
+
+    if (nomeAcao === "resetar") {
+      colunas = [...colunasOriginais];
+      dadosAtuais = dadosOriginais.map(linha => ({ ...linha }));
+      renderizarTabela(dadosAtuais);
+      adicionarMensagem("bot", "Pronto, restaurei os dados originais da planilha.");
+      return;
+    }
+
+    if (nomeAcao === "baixar") {
+      baixarCSV();
+      adicionarMensagem("bot", "Preparei o download da planilha atual em CSV.");
       return;
     }
 
@@ -522,7 +691,7 @@
       return;
     }
 
-    switch (acao.acao) {
+    switch (nomeAcao) {
       case "ordenar": {
         const decrescente = acao.ordem === "desc";
         dadosAtuais = [...dadosAtuais].sort((a, b) => {
@@ -531,7 +700,7 @@
           return decrescente ? -cmp : cmp;
         });
         renderizarTabela(dadosAtuais);
-        adicionarMensagem("bot", `Ordenado por <strong>${coluna}</strong>${decrescente ? " (decrescente)" : ""}.`);
+        adicionarMensagem("bot", `Ordenado por <strong>${escapeHTML(coluna)}</strong>${decrescente ? " (decrescente)" : ""}.`);
         break;
       }
       case "filtrar": {
@@ -542,7 +711,7 @@
         const valor = String(acao.valor).toLowerCase();
         dadosAtuais = dadosAtuais.filter(l => String(l[coluna]).toLowerCase().includes(valor));
         renderizarTabela(dadosAtuais);
-        adicionarMensagem("bot", `Filtrado: <strong>${coluna}</strong> contém "${acao.valor}" — ${dadosAtuais.length} linha(s).`);
+        adicionarMensagem("bot", `Filtrado: <strong>${escapeHTML(coluna)}</strong> contém "${escapeHTML(acao.valor)}" — ${dadosAtuais.length} linha(s).`);
         break;
       }
       case "renomear": {
@@ -559,19 +728,228 @@
         };
         dadosAtuais = dadosAtuais.map(renomeia);
         renderizarTabela(dadosAtuais);
-        adicionarMensagem("bot", `Coluna renomeada de <strong>${coluna}</strong> para <strong>${novoNome}</strong>.`);
+        adicionarMensagem("bot", `Coluna renomeada de <strong>${escapeHTML(coluna)}</strong> para <strong>${escapeHTML(novoNome)}</strong>.`);
         break;
       }
       case "remover": {
         colunas = colunas.filter(c => c !== coluna);
         dadosAtuais = dadosAtuais.map(({ [coluna]: _fora, ...resto }) => resto);
         renderizarTabela(dadosAtuais);
-        adicionarMensagem("bot", `Coluna <strong>${coluna}</strong> removida.`);
+        adicionarMensagem("bot", `Coluna <strong>${escapeHTML(coluna)}</strong> removida.`);
+        break;
+      }
+      case "somar": {
+        const valores = dadosAtuais.map(linha => numeroDaCelula(linha[coluna])).filter(Number.isFinite);
+        if (!valores.length) {
+          adicionarMensagem("bot", `A coluna <strong>${escapeHTML(coluna)}</strong> não possui valores numéricos para somar.`);
+          return;
+        }
+        const total = valores.reduce((soma, valor) => soma + valor, 0);
+        adicionarMensagem("bot", `Soma de <strong>${escapeHTML(coluna)}</strong>: <strong>${formatarNumero(total)}</strong> (${valores.length} valor(es) numérico(s)).`);
+        break;
+      }
+      case "criar_grafico": {
+        if (acao.tipoGrafico === "pizza") {
+          const colunasPizza = (Array.isArray(acao.colunas) ? acao.colunas : [acao.coluna])
+            .map(encontrarColuna)
+            .filter(Boolean);
+          if (colunasPizza.length < 2) {
+            adicionarMensagem("bot", "O gráfico de pizza precisa de pelo menos duas colunas numéricas válidas.");
+            return;
+          }
+          criarGraficoPizza(colunasPizza);
+          break;
+        }
+        const colunaCategoria = acao.colunaCategoria ? encontrarColuna(acao.colunaCategoria) : null;
+        if (acao.colunaCategoria && !colunaCategoria) {
+          colunaNaoEncontrada(acao.colunaCategoria);
+          return;
+        }
+        criarGrafico(coluna, colunaCategoria, acao.tipoGrafico || "barras");
         break;
       }
       default:
-        adicionarMensagem("bot", `Não sei executar a ação "${acao.acao}" ainda.`);
+        adicionarMensagem("bot", `Não sei executar a ação "${escapeHTML(nomeAcao)}" ainda.`);
     }
+  }
+
+  function analisarDados() {
+    if (!dadosAtuais.length) {
+      adicionarMensagem("bot", "Não há linhas disponíveis para analisar.");
+      return;
+    }
+
+    const observacoes = [`A planilha atual possui <strong>${dadosAtuais.length}</strong> linha(s) e <strong>${colunas.length}</strong> coluna(s).`];
+    const colunasNumericas = [];
+    colunas.forEach(coluna => {
+      const valores = dadosAtuais.map(linha => numeroDaCelula(linha[coluna])).filter(Number.isFinite);
+      if (valores.length >= Math.ceil(dadosAtuais.length * 0.5)) colunasNumericas.push({ coluna, valores });
+    });
+
+    colunasNumericas.slice(0, 3).forEach(({ coluna, valores }) => {
+      const soma = valores.reduce((total, valor) => total + valor, 0);
+      observacoes.push(`<strong>${escapeHTML(coluna)}</strong>: média ${formatarNumero(soma / valores.length)}, mínimo ${formatarNumero(Math.min(...valores))} e máximo ${formatarNumero(Math.max(...valores))}.`);
+    });
+
+    const numericas = new Set(colunasNumericas.map(item => item.coluna));
+    colunas.filter(coluna => !numericas.has(coluna)).slice(0, 2).forEach(coluna => {
+      const frequencias = new Map();
+      dadosAtuais.forEach(linha => {
+        const valor = String(linha[coluna] ?? "").trim();
+        if (valor) frequencias.set(valor, (frequencias.get(valor) || 0) + 1);
+      });
+      const maisFrequente = [...frequencias.entries()].sort((a, b) => b[1] - a[1])[0];
+      if (maisFrequente) observacoes.push(`<strong>${escapeHTML(coluna)}</strong>: ${frequencias.size} valor(es) distinto(s); o mais frequente é “${escapeHTML(maisFrequente[0])}” (${maisFrequente[1]} ocorrência(s)).`);
+    });
+
+    adicionarMensagem("bot", `Análise dos dados atualmente exibidos:<ul>${observacoes.map(item => `<li>${item}</li>`).join("")}</ul>`);
+    registrarHistorico("assistente", "Apresentei uma análise estatística dos dados atualmente exibidos.");
+  }
+
+  function numeroDaCelula(valor) {
+    if (typeof valor === "number") return Number.isFinite(valor) ? valor : NaN;
+    let texto = String(valor ?? "").trim().replace(/[^0-9,.-]/g, "");
+    if (!texto) return NaN;
+    const ultimaVirgula = texto.lastIndexOf(",");
+    const ultimoPonto = texto.lastIndexOf(".");
+    if (ultimaVirgula > ultimoPonto) texto = texto.replace(/\./g, "").replace(",", ".");
+    else if (ultimoPonto > ultimaVirgula && ultimaVirgula >= 0) texto = texto.replace(/,/g, "");
+    return Number(texto);
+  }
+
+  function formatarNumero(valor) {
+    return new Intl.NumberFormat("pt-BR", { maximumFractionDigits: 2 }).format(valor);
+  }
+
+  function criarGrafico(colunaValor, colunaCategoria, tipoGrafico) {
+    const agrupados = new Map();
+    dadosAtuais.forEach((linha, indice) => {
+      const valor = numeroDaCelula(linha[colunaValor]);
+      if (!Number.isFinite(valor)) return;
+      const rotulo = colunaCategoria ? String(linha[colunaCategoria] ?? "Sem categoria") : String(indice + 1);
+      agrupados.set(rotulo, (agrupados.get(rotulo) || 0) + valor);
+    });
+    const pontos = [...agrupados.entries()].slice(0, 20).map(([rotulo, valor]) => ({ rotulo, valor }));
+    if (!pontos.length) {
+      adicionarMensagem("bot", `Não encontrei valores numéricos em <strong>${escapeHTML(colunaValor)}</strong> para criar o gráfico.`);
+      return;
+    }
+
+    const titulo = `${colunaValor}${colunaCategoria ? ` por ${colunaCategoria}` : ""}`;
+    const mensagem = adicionarMensagem("bot", `Gráfico de <strong>${escapeHTML(titulo)}</strong>${agrupados.size > 20 ? " — exibindo os primeiros 20 grupos" : ""}.`);
+    const canvas = document.createElement("canvas");
+    canvas.className = "chart-canvas";
+    canvas.width = 760;
+    canvas.height = 380;
+    canvas.setAttribute("role", "img");
+    canvas.setAttribute("aria-label", `Gráfico de ${titulo}`);
+    mensagem.appendChild(canvas);
+
+    const ctx = canvas.getContext("2d");
+    const margem = { topo: 36, direita: 24, baixo: 92, esquerda: 72 };
+    const largura = canvas.width - margem.esquerda - margem.direita;
+    const altura = canvas.height - margem.topo - margem.baixo;
+    const minimo = Math.min(0, ...pontos.map(p => p.valor));
+    const maximo = Math.max(0, ...pontos.map(p => p.valor));
+    const intervalo = maximo - minimo || 1;
+    const y = valor => margem.topo + (maximo - valor) / intervalo * altura;
+    const baseY = y(0);
+
+    ctx.font = "12px sans-serif";
+    ctx.strokeStyle = "#aab5a3";
+    ctx.fillStyle = "#273327";
+    ctx.beginPath();
+    ctx.moveTo(margem.esquerda, margem.topo);
+    ctx.lineTo(margem.esquerda, margem.topo + altura);
+    ctx.lineTo(margem.esquerda + largura, margem.topo + altura);
+    ctx.stroke();
+
+    const passo = largura / pontos.length;
+    if (tipoGrafico === "linha") {
+      ctx.strokeStyle = "#31588a";
+      ctx.lineWidth = 3;
+      ctx.beginPath();
+      pontos.forEach((ponto, indice) => {
+        const px = margem.esquerda + passo * (indice + 0.5);
+        const py = y(ponto.valor);
+        if (indice === 0) ctx.moveTo(px, py); else ctx.lineTo(px, py);
+      });
+      ctx.stroke();
+    } else {
+      ctx.fillStyle = "#31588a";
+      pontos.forEach((ponto, indice) => {
+        const px = margem.esquerda + passo * indice + passo * 0.15;
+        const py = y(ponto.valor);
+        ctx.fillRect(px, Math.min(py, baseY), passo * 0.7, Math.abs(baseY - py));
+      });
+    }
+
+    ctx.fillStyle = "#273327";
+    pontos.forEach((ponto, indice) => {
+      const px = margem.esquerda + passo * (indice + 0.5);
+      ctx.save();
+      ctx.translate(px, margem.topo + altura + 10);
+      ctx.rotate(-Math.PI / 4);
+      ctx.fillText(ponto.rotulo.slice(0, 18), 0, 0);
+      ctx.restore();
+    });
+  }
+
+  function criarGraficoPizza(colunasValores) {
+    const fatias = colunasValores.slice(0, 12).map(coluna => {
+      const total = dadosAtuais
+        .map(linha => numeroDaCelula(linha[coluna]))
+        .filter(Number.isFinite)
+        .reduce((soma, valor) => soma + valor, 0);
+      return { rotulo: coluna, valor: total };
+    }).filter(fatia => fatia.valor > 0);
+
+    if (fatias.length < 2) {
+      adicionarMensagem("bot", "Não encontrei valores positivos em pelo menos duas colunas para criar o gráfico de pizza.");
+      return;
+    }
+
+    const totalGeral = fatias.reduce((soma, fatia) => soma + fatia.valor, 0);
+    const mensagem = adicionarMensagem("bot", `Gráfico de pizza comparando <strong>${fatias.map(fatia => escapeHTML(fatia.rotulo)).join(", ")}</strong>.`);
+    const canvas = document.createElement("canvas");
+    canvas.className = "chart-canvas";
+    canvas.width = 760;
+    canvas.height = 420;
+    canvas.setAttribute("role", "img");
+    canvas.setAttribute("aria-label", `Gráfico de pizza de ${fatias.map(fatia => fatia.rotulo).join(", ")}`);
+    mensagem.appendChild(canvas);
+
+    const ctx = canvas.getContext("2d");
+    const cores = ["#31588a", "#6f8f5e", "#c07b43", "#8b5d8f", "#d2ae3f", "#4f918d", "#b85f68", "#65748b", "#8a704d", "#557a46", "#9b6b45", "#566a9a"];
+    const centroX = 220;
+    const centroY = 210;
+    const raio = 150;
+    let angulo = -Math.PI / 2;
+
+    fatias.forEach((fatia, indice) => {
+      const tamanho = fatia.valor / totalGeral * Math.PI * 2;
+      ctx.beginPath();
+      ctx.moveTo(centroX, centroY);
+      ctx.arc(centroX, centroY, raio, angulo, angulo + tamanho);
+      ctx.closePath();
+      ctx.fillStyle = cores[indice % cores.length];
+      ctx.fill();
+      ctx.strokeStyle = "#ffffff";
+      ctx.lineWidth = 2;
+      ctx.stroke();
+      angulo += tamanho;
+    });
+
+    ctx.font = "14px sans-serif";
+    ctx.textBaseline = "middle";
+    fatias.forEach((fatia, indice) => {
+      const y = 48 + indice * 28;
+      ctx.fillStyle = cores[indice % cores.length];
+      ctx.fillRect(420, y - 8, 16, 16);
+      ctx.fillStyle = "#273327";
+      const percentual = fatia.valor / totalGeral * 100;
+      ctx.fillText(`${fatia.rotulo}: ${formatarNumero(fatia.valor)} (${percentual.toFixed(1)}%)`, 446, y);
+    });
   }
 
   function removerUltimaMensagem() {
@@ -608,39 +986,42 @@
   }
 
   function encontrarColuna(nomeAproximado) {
-    const alvo = String(nomeAproximado || "").trim().toLowerCase();
+    const alvo = normalizarTexto(nomeAproximado);
     if (!alvo) return undefined;
-    return colunas.find(c => c.toLowerCase() === alvo)
-        || colunas.find(c => c.toLowerCase().includes(alvo));
+    const exata = colunas.find(c => normalizarTexto(c) === alvo);
+    if (exata) return exata;
+    const parciais = colunas.filter(c => normalizarTexto(c).includes(alvo));
+    return parciais.length === 1 ? parciais[0] : undefined;
   }
 
   function colunaNaoEncontrada(nome) {
-    adicionarMensagem("bot", `Não encontrei nenhuma coluna parecida com "${nome}". Colunas disponíveis: ${colunas.join(", ")}.`);
+    const alvo = normalizarTexto(nome);
+    const parciais = alvo ? colunas.filter(c => normalizarTexto(c).includes(alvo)) : [];
+    const detalhe = parciais.length > 1
+      ? `O nome é ambíguo e corresponde a: ${parciais.map(escapeHTML).join(", ")}. Informe o nome completo.`
+      : `Colunas disponíveis: ${colunas.map(escapeHTML).join(", ")}.`;
+    adicionarMensagem("bot", `Não encontrei uma única coluna para “${escapeHTML(nome)}”. ${detalhe}`);
   }
 
   /* ---------- baixar o resultado atual como CSV ---------- */
 
   function baixarCSV() {
     if (!dadosAtuais.length) return;
-    const linhas = [colunas.join(",")];
+    const prepararCelulaCSV = valor => {
+      let texto = String(valor ?? "");
+      if (/^[=+\-@\t\r]/.test(texto)) texto = `'${texto}`;
+      return `"${texto.replaceAll('"', '""')}"`;
+    };
+    const linhas = [colunas.map(prepararCelulaCSV).join(",")];
     dadosAtuais.forEach(linha => {
-      linhas.push(colunas.map(c => `"${String(linha[c] ?? "").replaceAll('"', '""')}"`).join(","));
+      linhas.push(colunas.map(c => prepararCelulaCSV(linha[c])).join(","));
     });
-    const blob = new Blob([linhas.join("\n")], { type: "text/csv;charset=utf-8;" });
+    const blob = new Blob(["\uFEFF", linhas.join("\r\n")], { type: "text/csv;charset=utf-8;" });
     const url = URL.createObjectURL(blob);
     const a = document.createElement("a");
     a.href = url;
-    a.download = "folio-reorganizado.csv";
+    a.download = "site-ia-reorganizado.csv";
     a.click();
     URL.revokeObjectURL(url);
   }
 })();
-
-/* ============================================================
-   Resumo de onde mexer para ligar a IA de verdade:
-     1) Suba o backend do server-example.js (guarda a API key).
-     2) Aqui em cima, troque USAR_IA para true.
-     3) Pronto — processarComando() passa a chamar chamarIA(),
-        que envia o comando + amostra dos dados para o backend
-        e aplica a ação que ele devolver via aplicarAcao().
-   ============================================================ */

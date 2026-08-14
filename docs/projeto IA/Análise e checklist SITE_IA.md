@@ -12,7 +12,7 @@ atualizado: 2026-08-02
 
 ## O que é o projeto
 
-O **SITE_IA (Fólio)** é um protótipo web para facilitar a organização de dados em planilhas por meio de comandos em linguagem natural. O usuário envia um arquivo CSV ou Excel e escreve uma solicitação, como “ordene por preço”, “filtre a categoria bebidas” ou “renomeie esta coluna”.
+O **SITE IA** é um protótipo web para facilitar a organização de dados em planilhas por meio de comandos em linguagem natural. O usuário envia um arquivo CSV ou Excel e escreve uma solicitação, como “ordene por preço”, “filtre a categoria bebidas” ou “renomeie esta coluna”.
 
 A IA não modifica a planilha diretamente. Ela interpreta o pedido e devolve uma ação estruturada; depois, o JavaScript do site valida e executa essa ação sobre os dados. Essa separação torna o comportamento mais controlável e adequado a um protótipo acadêmico.
 
@@ -33,7 +33,7 @@ O site agora possui um **interruptor de provedor** no cabeçalho:
 - **Esquerda — OpenAI:** usa a API remota configurada pela chave protegida no `.env`.
 - **Direita — Ollama:** usa o modelo local `llama3.2:3b`.
 
-Os dois provedores passam pelo mesmo `server-unificado.js`, na porta `3000`. Ao mover o interruptor, o Fólio:
+Os dois provedores passam pelo mesmo `server-unificado.js`, na porta `3000`. Ao mover o interruptor, o SITE IA:
 
 1. cancela a solicitação que estiver em andamento;
 2. mostra **“Mudando de IA…”**;
@@ -49,7 +49,7 @@ Ao selecionar o Ollama, o backend procura o executável em `AppData/Local/Progra
 
 ## ✅ Concluído
 
-- [x] Criar a página inicial e a interface de chat do Fólio.
+- [x] Criar a página inicial e a interface de chat do SITE IA.
 - [x] Permitir selecionar ou arrastar arquivos CSV, XLS e XLSX.
 - [x] Ler a primeira aba da planilha no navegador com SheetJS.
 - [x] Exibir nome, quantidade de linhas, colunas e pré-visualização.
@@ -93,7 +93,7 @@ Ao selecionar o Ollama, o backend procura o executável em `AppData/Local/Progra
 
 ## 📘 README e documentação
 
-O `README.md` foi revisado para funcionar como documentação técnica e acadêmica inicial do Fólio. Ele não substitui o artigo ou relatório científico, mas permite que professores, avaliadores, desenvolvedores e usuários compreendam o propósito do protótipo e consigam executá-lo.
+O `README.md` foi revisado para funcionar como documentação técnica e acadêmica inicial do SITE IA. Ele não substitui o artigo ou relatório científico, mas permite que professores, avaliadores, desenvolvedores e usuários compreendam o propósito do protótipo e consigam executá-lo.
 
 O documento agora reúne:
 
@@ -113,7 +113,7 @@ O documento agora reúne:
 
 ## 💬 Conversa livre com a planilha
 
-O Fólio agora diferencia **conversa** de **alteração**. O usuário pode perguntar o que os dados mostram, pedir explicações ou continuar um assunto sem obrigar a IA a modificar a tabela. A resposta comum aos dois provedores é:
+O SITE IA agora diferencia **conversa** de **alteração**. O usuário pode perguntar o que os dados mostram, pedir explicações ou continuar um assunto sem obrigar a IA a modificar a tabela. A resposta comum aos dois provedores é:
 
 ```json
 {
@@ -132,7 +132,9 @@ Quando há uma solicitação de mudança, `tipo` passa a ser `acao` e a resposta
 - O histórico é enviado ao provedor junto com o novo pedido, os nomes das colunas e até 20 linhas de amostra.
 - Um novo arquivo limpa o histórico para não misturar duas planilhas.
 - A planilha inteira não é enviada à IA, reduzindo custo, processamento e exposição de dados.
-- Comandos locais como restaurar e baixar também entram no contexto da conversa.
+- Comandos explícitos são reconhecidos primeiro pelo interpretador determinístico do frontend.
+- Somente mensagens não reconhecidas diretamente são enviadas à IA selecionada com o histórico e a amostra.
+- A explicação detalhada dessa arquitetura está em [[Interpretação de comandos pela IA]].
 
 ## 🛠️ Ferramentas da planilha
 
@@ -141,7 +143,11 @@ A IA pode propor até **cinco operações em sequência**:
 1. `ordenar` — coluna e ordem crescente ou decrescente;
 2. `filtrar` — coluna e valor procurado;
 3. `renomear` — coluna atual e novo nome;
-4. `remover` — coluna que será excluída.
+4. `remover` — coluna que será excluída;
+5. `somar` — calcula a soma de todos os valores numéricos da coluna atual;
+6. `criar_grafico` — cria gráficos de barras, linha ou pizza com as colunas escolhidas;
+7. `resetar` — restaura os dados originais carregados;
+8. `baixar` — prepara o download da planilha atual em CSV.
 
 O backend não aceita JavaScript gerado pela IA. Ele aceita somente essas ferramentas estruturadas. O frontend executa cada ferramenta usando funções determinísticas já existentes. Filtros agora atuam sobre o resultado atual, permitindo pedidos compostos como “filtre as camisas e depois ordene pelo lucro”.
 
@@ -151,28 +157,30 @@ O backend não aceita JavaScript gerado pela IA. Ele aceita somente essas ferram
 - São aceitas no máximo cinco operações.
 - Toda coluna precisa existir na planilha.
 - A validação acompanha renomeações e remoções entre operações consecutivas.
-- Ordenação exige `asc` ou `desc`; filtro exige valor; renomeação rejeita nome vazio ou duplicado.
+- Ordenação exige `asc` ou `desc`; filtro exige valor; renomeação rejeita nome vazio ou duplicado; gráficos aceitam somente barras ou linha e validam as duas colunas.
 - O frontend faz uma segunda verificação antes de aplicar cada operação.
 - `renomear` e `remover` mostram os passos propostos e exigem **Confirmar** ou **Cancelar**.
-- Ordenar e filtrar são aplicados imediatamente depois da validação.
+- Ordenar, filtrar, somar e criar gráficos são executados imediatamente depois da validação.
 - Enquanto a IA processa, o campo e o botão de envio ficam bloqueados, evitando pedidos duplicados.
 
 ## 🔁 Fluxo conversacional completo
 
 1. O usuário envia uma pergunta ou solicitação.
-2. O frontend envia comando, provedor, histórico, colunas e amostra ao backend unificado.
-3. OpenAI ou Ollama devolve o mesmo protocolo JSON.
-4. O backend classifica a resposta como `mensagem` ou `acao` e valida todas as ferramentas.
-5. O frontend mostra a explicação da IA.
-6. Se houver renomeação ou remoção, o usuário confirma ou cancela o conjunto.
-7. As operações aprovadas são executadas na ordem recebida.
-8. A tabela é redesenhada e cada resultado aparece no chat.
+2. O frontend tenta reconhecer uma das funções conhecidas e localizar seus argumentos.
+3. Se reconhecer, executa somente a função solicitada; renomear e remover exigem confirmação.
+4. Se não reconhecer, envia comando, provedor, histórico, colunas e amostra ao backend unificado.
+5. OpenAI ou Ollama devolve o protocolo JSON com `tipo: "mensagem"` ou `tipo: "acao"`.
+6. O backend valida e rejeita operações ou colunas inválidas.
+7. O frontend mostra a resposta ou executa as operações aprovadas.
+8. A tabela e o chat são atualizados.
 
 ## ⚖️ Compatibilidade entre OpenAI e Ollama
 
 As duas IAs usam o mesmo endpoint e devolvem o mesmo contrato. A OpenAI recebe um *JSON Schema* estrito pela API. O Ollama também recebe um esquema estruturado e usa temperatura zero para reduzir variações.
 
-Durante os testes, o `llama3.2:3b` respondeu corretamente a conversas, mas inicialmente classificou um pedido de alteração como mensagem. Para aumentar a confiabilidade, o backend detecta verbos explícitos como ordenar, filtrar, renomear e remover e, nesses casos, exige do Ollama uma resposta `acao` com pelo menos uma ferramenta. O JavaScript continua validando o resultado; detectar o verbo não executa a alteração sozinho.
+No Ollama, as mensagens que chegam ao backend ainda podem usar duas chamadas ao modelo: classificação e resposta estruturada. Porém, comandos explícitos da planilha já são resolvidos de forma determinística no frontend e não dependem dessa classificação.
+
+Essa arquitetura híbrida recupera a estabilidade dos comandos antigos e mantém a IA para conversas e pedidos livres. O modelo não envia JavaScript livre e não altera a planilha diretamente.
 
 ## 🧪 Como testar o assistente
 
@@ -182,6 +190,8 @@ Inicie o backend com `npm.cmd start`, carregue uma planilha e teste:
 - Continuação: “Qual dessas colunas parece mais importante?”
 - Ação simples: “Ordene por Lucro decrescente.”
 - Ação composta: “Filtre as camisas e ordene pelo lucro decrescente.”
+- Soma: “Some a coluna Lucro Líquido.”
+- Gráfico: “Crie um gráfico de barras de Lucro Líquido por Produto.”
 - Ação com confirmação: “Renomeie Lucro para Resultado.”
 - Cancelamento: peça para remover uma coluna e clique em **Cancelar**.
 - Troca de provedor: inicie uma solicitação e altere o interruptor entre OpenAI e Ollama.
@@ -198,7 +208,7 @@ Inicie o backend com `npm.cmd start`, carregue uma planilha e teste:
 
 - [x] Fazer o frontend reconhecer `acao: "erro"` e mostrar o motivo devolvido pela IA.
 - [x] Cancelar uma solicitação em andamento durante a troca de provedor.
-- [x] Validar se a coluna realmente existe antes de ordenar, filtrar, renomear ou remover.
+- [x] Validar se a coluna realmente existe antes de ordenar, filtrar, renomear, remover, somar ou criar gráfico.
 - [x] Impedir nomes de coluna vazios ou duplicados na renomeação.
 - [x] Tratar campos ausentes nas respostas do modelo para evitar erros com `trim()` ou conversões.
 - [x] Revisar o comportamento de “resetar” depois da remoção de uma coluna.
@@ -211,13 +221,15 @@ Inicie o backend com `npm.cmd start`, carregue uma planilha e teste:
 
 - [ ] Permitir escolher e processar várias abas da planilha.
 - [ ] Exportar XLSX preservando tipos, abas e, quando possível, formatação.
-- [ ] Adicionar operações como agrupar, somar, calcular média, mínimo, máximo e contagem.
+- [x] Somar todos os valores numéricos de uma coluna.
+- [ ] Adicionar operações como agrupar, calcular média, mínimo, máximo e contagem.
 - [ ] Criar indicadores gerenciais e KPIs a partir dos dados.
-- [ ] Gerar gráficos, painéis e relatórios explicativos.
+- [x] Gerar gráficos básicos de barras e linhas no chat.
+- [ ] Gerar painéis e relatórios explicativos.
 - [ ] Adicionar opção clara de desfazer/refazer alterações.
-- [ ] Criar tratamento visual para arquivo inválido, planilha vazia e dados muito grandes.
-- [ ] Criar testes unitários para cada ação e testes integrados do upload ao download.
-- [ ] Restringir CORS, validar tamanho das requisições e adicionar limite de uso.
+- [x] Criar tratamento visual para arquivo inválido, planilha vazia e limite de 15 MB, 50.000 linhas e 200 colunas.
+- [ ] Ampliar os testes automatizados básicos para cada ação e para o fluxo completo do upload ao download.
+- [x] Restringir o backend à origem local, limitar o corpo das requisições e validar o tamanho das planilhas.
 - [ ] Adicionar autenticação caso o sistema seja publicado.
 - [ ] Publicar uma versão demonstrativa e definir uma política de privacidade.
 
@@ -226,9 +238,9 @@ Inicie o backend com `npm.cmd start`, carregue uma planilha e teste:
 - [ ] Definir claramente o problema de pesquisa e a hipótese testada.
 - [ ] Delimitar o público-alvo e os tipos de planilha avaliados.
 - [ ] Fazer revisão bibliográfica sobre gestão de dados, IA generativa e apoio à decisão.
-- [ ] Comparar o Fólio com ferramentas e trabalhos semelhantes.
+- [ ] Comparar o SITE IA com ferramentas e trabalhos semelhantes.
 - [ ] Definir métricas: tempo de execução, taxa de acerto, quantidade de erros e facilidade de uso.
-- [ ] Comparar tarefas manuais com as mesmas tarefas realizadas no Fólio.
+- [ ] Comparar tarefas manuais com as mesmas tarefas realizadas no SITE IA.
 - [ ] Realizar testes com usuários e registrar resultados de forma ética.
 - [ ] Relacionar os indicadores produzidos a decisões gerenciais; não afirmar maximização de lucros sem evidência experimental.
 - [ ] Descrever arquitetura, limitações, riscos de respostas incorretas e proteção dos dados.

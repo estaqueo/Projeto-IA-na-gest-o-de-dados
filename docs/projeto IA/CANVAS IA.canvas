@@ -24,6 +24,16 @@
 		{"id":"e5902ab74c816fd3","type":"file","file":"projeto IA/Análise e checklist SITE_IA.md","subpath":"#🟡 Parcialmente concluído","x":1380,"y":-195,"width":720,"height":360,"color":"3"},
 		{"id":"2ce704b9185d63fa","type":"file","file":"projeto IA/Análise e checklist SITE_IA.md","subpath":"#🔬 Etapas para sustentar a inovação científica","x":2160,"y":-1175,"width":720,"height":480,"color":"5"},
 		{"id":"7a3f0c91d8426e5b","type":"file","file":"projeto IA/Análise e checklist SITE_IA.md","subpath":"#📘 README e documentação","x":2160,"y":-625,"width":720,"height":500,"color":"6"}
+		,{"id":"7f1aa10000000001","type":"group","x":-3200,"y":1080,"width":3180,"height":1480,"color":"2","label":"Interpretação de comandos pela IA"}
+		,{"id":"7f1aa10000000002","type":"text","text":"IA interpreta, backend valida, frontend executa","x":-3070,"y":1130,"width":680,"height":70,"color":"2"}
+		,{"id":"7f1aa10000000003","type":"file","file":"projeto IA/Interpretação da IA/Visão geral.md","x":-3070,"y":1250,"width":620,"height":360,"color":"6"}
+		,{"id":"7f1aa10000000004","type":"file","file":"projeto IA/Interpretação da IA/Fluxo geral.md","x":-2290,"y":1250,"width":620,"height":360,"color":"2"}
+		,{"id":"7f1aa10000000005","type":"file","file":"projeto IA/Interpretação da IA/Processo no Ollama.md","x":-1510,"y":1250,"width":620,"height":360,"color":"3"}
+		,{"id":"7f1aa10000000006","type":"file","file":"projeto IA/Interpretação da IA/Processo na OpenAI.md","x":-730,"y":1250,"width":620,"height":360,"color":"3"}
+		,{"id":"7f1aa10000000007","type":"file","file":"projeto IA/Interpretação da IA/Desempenho.md","x":-3070,"y":1810,"width":620,"height":360,"color":"5"}
+		,{"id":"7f1aa10000000008","type":"file","file":"projeto IA/Interpretação da IA/Contrato JSON.md","x":-2290,"y":1810,"width":620,"height":360,"color":"4"}
+		,{"id":"7f1aa10000000009","type":"file","file":"projeto IA/Interpretação da IA/Funções disponíveis.md","x":-1510,"y":1810,"width":620,"height":360,"color":"4"}
+		,{"id":"7f1aa1000000000a","type":"file","file":"projeto IA/Interpretação da IA/Segurança e validação.md","x":-730,"y":1810,"width":620,"height":360,"color":"1"}
 	],
 	"edges":[
 		{"id":"6edda423bc792b7d","fromNode":"723590d7831f5d53","fromSide":"bottom","toNode":"014ba339d56c8548","toSide":"top","color":"4"},
@@ -44,5 +54,15 @@
 		{"id":"200646b6bb34ba91","fromNode":"a4f70b152d38ec96","fromSide":"right","toNode":"d72a3e48606b1fc9","toSide":"left","color":"2"},
 		{"id":"22079456af6e75ed","fromNode":"d72a3e48606b1fc9","fromSide":"bottom","toNode":"e83b4f59717c20da","toSide":"top","color":"5"},
 		{"id":"6b8d2e47f901ac35","fromNode":"2ce704b9185d63fa","fromSide":"bottom","toNode":"7a3f0c91d8426e5b","toSide":"top","color":"6","label":"documentação do protótipo"}
+		,{"id":"7f1bb10000000001","fromNode":"7f1aa10000000002","fromSide":"bottom","toNode":"7f1aa10000000003","toSide":"top","color":"2"}
+		,{"id":"7f1bb10000000002","fromNode":"7f1aa10000000003","fromSide":"right","toNode":"7f1aa10000000004","toSide":"left","color":"2","label":"envio do pedido"}
+		,{"id":"7f1bb10000000003","fromNode":"7f1aa10000000004","fromSide":"right","toNode":"7f1aa10000000005","toSide":"left","color":"3","label":"provedor local"}
+		,{"id":"7f1bb10000000004","fromNode":"7f1aa10000000004","fromSide":"right","toNode":"7f1aa10000000006","toSide":"left","color":"3","label":"provedor remoto"}
+		,{"id":"7f1bb10000000005","fromNode":"7f1aa10000000005","fromSide":"bottom","toNode":"7f1aa10000000007","toSide":"top","color":"5","label":"duas chamadas"}
+		,{"id":"7f1bb10000000006","fromNode":"7f1aa10000000005","fromSide":"bottom","toNode":"7f1aa10000000008","toSide":"top","color":"4"}
+		,{"id":"7f1bb10000000007","fromNode":"7f1aa10000000006","fromSide":"bottom","toNode":"7f1aa10000000008","toSide":"top","color":"4"}
+		,{"id":"7f1bb10000000008","fromNode":"7f1aa10000000008","fromSide":"right","toNode":"7f1aa10000000009","toSide":"left","color":"4","label":"seleciona função"}
+		,{"id":"7f1bb10000000009","fromNode":"7f1aa10000000009","fromSide":"right","toNode":"7f1aa1000000000a","toSide":"left","color":"1","label":"validação"}
+		,{"id":"7f1bb1000000000a","fromNode":"c25ffb6a011e566c","fromSide":"bottom","toNode":"7f1aa10000000003","toSide":"top","color":"6","label":"arquitetura atual"}
 	]
 }

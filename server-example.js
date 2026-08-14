@@ -1,4 +1,4 @@
-/* Backend OpenAI do Fólio. A chave fica somente no servidor. */
+/* Backend OpenAI do SITE IA. A chave fica somente no servidor. */
 require("dotenv").config();
 const express = require("express");
 const cors = require("cors");
@@ -62,9 +62,9 @@ app.post("/api/reorganizar", async (req, res) => {
     const resposta = await openai.responses.create({
       model: MODELO,
       instructions: `Converta o pedido em português sobre uma planilha em exatamente uma ação estruturada.
-Use somente uma coluna da lista. Para ordenar, preencha coluna e ordem; para filtrar, coluna e valor;
-para renomear, coluna e novoNome; para remover, coluna. Se for ambíguo ou impossível, use acao erro
-e explique em motivo. Campos que não se aplicam devem ser null. Não invente colunas nem dados.`,
+                  Use somente uma coluna da lista. Para ordenar, preencha coluna e ordem; para filtrar, coluna e valor;
+                  para renomear, coluna e novoNome; para remover, coluna. Se for ambíguo ou impossível, use acao erro
+                  e explique em motivo. Campos que não se aplicam devem ser null. Não invente colunas nem dados.`,
       input: JSON.stringify({ comando: comando.trim(), colunas, amostra: amostra.slice(0, 20) }),
       text: {
         format: { type: "json_schema", name: "acao_planilha", strict: true, schema: esquemaAcao },
@@ -100,4 +100,4 @@ e explique em motivo. Campos que não se aplicam devem ser null. Não invente co
   }
 });
 
-app.listen(PORTA, () => console.log(`Backend OpenAI do Fólio em http://localhost:${PORTA}`));
+app.listen(PORTA, () => console.log(`Backend OpenAI do SITE IA em http://localhost:${PORTA}`));

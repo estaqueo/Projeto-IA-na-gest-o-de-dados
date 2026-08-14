@@ -85,4 +85,4 @@ app.post('/api/reorganizar', async (req, res) => {
 });
 
 const porta = 3000;
-app.listen(porta, () => console.log(`Backend local (Ollama) do Fólio rodando em http://localhost:${porta}`));
+app.listen(porta, () => console.log(`Backend local (Ollama) do SITE IA rodando em http://localhost:${porta}`));

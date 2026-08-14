@@ -1,6 +1,6 @@
-# Fólio — IA aplicada à gestão de dados
+# SITE IA — IA aplicada à gestão de dados
 
-O Fólio é uma aplicação web que utiliza inteligência artificial para facilitar a organização e análise de planilhas através de linguagem natural. Esta ferramenta permite que os usuários importem arquivos nos formatos CSV ou Excel, proporcionando uma interação mais intuitiva com os dados. Os usuários podem conversar sobre as informações contidas nas planilhas e solicitar diversas operações, como ordenar, filtrar, renomear e remover colunas. Para realizar essas tarefas, o Fólio utiliza a tecnologia de inteligência artificial da OpenAI ou do Ollama como seu provedor de IA, tornando o processo de manipulação de dados mais acessível e eficiente.
+O SITE IA é uma aplicação web que utiliza inteligência artificial para facilitar a organização e análise de planilhas através de linguagem natural. Esta ferramenta permite que os usuários importem arquivos nos formatos CSV ou Excel, proporcionando uma interação mais intuitiva com os dados. Os usuários podem conversar sobre as informações contidas nas planilhas e solicitar operações como ordenar, filtrar, renomear, remover e somar colunas, além de criar gráficos. Para realizar essas tarefas, o SITE IA utiliza a tecnologia de inteligência artificial da OpenAI ou do Ollama como seu provedor de IA, tornando o processo de manipulação de dados mais acessível e eficiente.
 
 ## Sobre o projeto
 
@@ -15,7 +15,11 @@ O projeto tem como objetivo desenvolver e avaliar uma interface conversacional c
 - Upload de CSV e Excel
 - Pré-visualização da planilha
 - Conversa em linguagem natural
-- Ordenação, filtragem e renomeação
+- Tolerância a pequenos erros de digitação e pedidos ambíguos
+- Ordenação, filtragem, renomeação e remoção
+- Soma de colunas numéricas
+- Gráficos de barras, linhas e pizza
+- Gráfico de pizza com 2 a 12 colunas numéricas
 - Encadeamento de operações
 - Confirmação de ações destrutivas
 - Alternância entre OpenAI e Ollama
@@ -49,8 +53,7 @@ npm: utilizado para instalar as dependências e iniciar o projeto.
 Ollama: necessário para utilizar a inteligência artificial local.
 Modelo llama3.2:3b: modelo local padrão utilizado pelo projeto.
 Chave da OpenAI API: opcional, necessária somente para utilizar a IA remota.
-Navegador moderno: como Chrome, Edge ou Firefox.
-Live Server ou Live Preview: recomendado para abrir a interface pelo VS Code.
+Navegador moderno: como Chrome, Edge, Firefox ou Brave. A interface deve ser aberta pelo próprio backend, sem Live Server ou Live Preview.
 
 ## Instalação
 
@@ -68,7 +71,7 @@ crie o arquivo .env copiando o .env.example e configure nele a chave da OpenAI, 
 
 ## Executando o projeto
 
-Execute npm.cmd start para iniciar o backend na porta 3000. Depois, abra o index.html com o Live Server ou Live Preview do VS Code para acessar o site no navegador.
+Execute `npm.cmd start` para iniciar o backend na porta 3100. Depois, abra `http://localhost:3100/` no navegador. Não use o Live Server ou Live Preview para este projeto, pois outra instância pode ocupar a porta da API e carregar uma versão diferente do backend.
 
 ## Exemplos de comandos
 
@@ -79,6 +82,7 @@ Execute npm.cmd start para iniciar o backend na porta 3000. Depois, abra o index
 “Renomeie a coluna Valor para Preço.”
 “Remova a coluna Observações.”
 “Filtre por Camisas e depois ordene pelo Lucro.”
+“Crie um gráfico de pizza de Receita Bruta, Custo Total e Lucro Líquido.”
 
 Perguntas como “Qual é o maior valor?” ou “Resuma os dados” analisam somente a amostra de até 20 linhas enviada ao modelo, não necessariamente a planilha inteira. A precisão também depende do modelo llama3.2:3b e dos nomes corretos das colunas.
 
@@ -89,8 +93,8 @@ chat.html: interface do chat e da planilha.
 style.css: aparência e organização visual do site.
 script.js: leitura, visualização, alteração e download da planilha.
 server-unificado.js: backend principal que conecta OpenAI e Ollama.
-server-example.js: servidor antigo exclusivo da OpenAI.
-server-ollama.js: servidor antigo exclusivo do Ollama.
+server-example.js: atalho compatível que inicia o backend unificado para uso da OpenAI.
+server-ollama.js: atalho compatível que inicia o backend unificado para uso do Ollama.
 package.json: dependências e comandos do projeto.
 .env: configurações privadas e chave da OpenAI.
 .env.example: modelo seguro para criar o .env.
@@ -103,13 +107,13 @@ Rotas `/api/saude` e `/api/reorganizar`.
 
 ## Segurança
 
-A chave da OpenAI fica armazenada no arquivo .env e é utilizada somente pelo backend, sem ser exposta no navegador ou enviada ao GitHub. Além disso, operações que podem alterar a estrutura da planilha, como renomear ou remover colunas, exigem a confirmação do usuário antes de serem executadas.
+A chave da OpenAI fica armazenada no arquivo .env e é utilizada somente pelo backend, sem ser exposta no navegador ou enviada ao GitHub. O servidor aceita apenas conexões locais e a interface usa a mesma origem da API. Conteúdo importado é escapado antes de aparecer no chat, e a exportação CSV protege células que poderiam ser interpretadas como fórmulas. Operações estruturais, como renomear ou remover colunas, exigem confirmação.
 
 ## Estado atual e limitações
 
-Atualmente, já funcionam o carregamento e a pré-visualização de planilhas, a conversa com OpenAI ou Ollama, a alternância entre as IAs, as operações de ordenar, filtrar, renomear e remover colunas, além do download em CSV.
+Atualmente, já funcionam o carregamento e a pré-visualização de planilhas, a conversa com OpenAI ou Ollama, a alternância entre as IAs, as operações de ordenar, filtrar, renomear, remover e somar colunas, a geração de gráficos de barras, linhas e pizza e o download em CSV. O upload aceita até 15 MB, 50.000 linhas e 200 colunas.
 
-Ainda estão em desenvolvimento os testes automatizados, o suporte a múltiplas abas, a exportação em Excel, novas operações, o tratamento de planilhas irregulares e a avaliação científica com usuários.
+Já existem testes automatizados básicos do backend e das validações. Ainda estão em desenvolvimento testes completos da interface, suporte a múltiplas abas, exportação em Excel, novas operações, tratamento avançado de planilhas irregulares e avaliação científica com usuários.
 
 ## Metodologia e avaliação científica
 
@@ -117,7 +121,7 @@ O protótipo poderá ser avaliado por meio de testes com usuários e diferentes 
 
 ## Próximas etapas
 
-Implementar testes automatizados.
+Ampliar os testes automatizados para cobrir upload, todas as ações e download pelo navegador.
 Adicionar novas operações para planilhas.
 Melhorar o tratamento de arquivos irregulares.
 Suportar múltiplas abas.

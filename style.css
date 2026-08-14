@@ -1,5 +1,5 @@
 /* ============================================================
-   FÓLIO — folha de estilos
+   SITE IA — folha de estilos
    Tema: livro-razão / planilha de contabilidade.
    Paleta e tipografia explicadas no topo para quem está estudando.
    ============================================================ */
@@ -566,6 +566,16 @@ table.preview-table tbody tr:nth-child(even) { background: var(--stripe); }
   display: flex;
   gap: 8px;
   margin-top: 12px;
+}
+
+.chart-canvas {
+  display: block;
+  width: min(760px, 100%);
+  height: auto;
+  margin-top: 12px;
+  border: 1px solid var(--line);
+  border-radius: var(--radius);
+  background: var(--paper);
 }
 
 .confirmation-actions button {
