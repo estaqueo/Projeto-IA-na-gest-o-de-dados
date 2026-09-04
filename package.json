@@ -7,7 +7,7 @@
     "start": "node server-unificado.js",
     "start:openai": "node server-example.js",
     "start:ollama": "node server-ollama.js",
-    "check": "node --check server-unificado.js && node --check server-example.js && node --check server-ollama.js && node --check script.js",
+    "check": "node --check server-unificado.js && node --check server-example.js && node --check server-ollama.js && node --check interpretador.js && node --check script.js",
     "test": "node --test --test-isolation=none tests/server-unificado.test.js"
   },
   "engines": { "node": ">=18" },

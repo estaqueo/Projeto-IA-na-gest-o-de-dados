@@ -316,7 +316,7 @@
   /* ---------- habilita o campo de chat depois do upload ---------- */
 
   function habilitarChat() {
-    chatInput.placeholder = "Ex.: ordene por preço, decrescente";
+    chatInput.placeholder = "Descreva naturalmente o que deseja fazer com a planilha…";
     hintChips.style.display = "flex";
     atualizarControlesChat();
   }
@@ -349,10 +349,11 @@
       ordenar:  "ordenar por ",
       filtrar:  "filtrar onde ",
       renomear: "renomear coluna ",
+      remover:  "remover coluna ",
       somar:    "somar a coluna ",
       grafico:  "criar gráfico de barras de ",
       pizza:    "criar gráfico de pizza de ",
-      analisar:  "o que você observa nestes dados?",
+      analisar:  "analisar os dados da planilha",
       resetar:  "resetar",
     };
     chatInput.value = exemplos[chip.dataset.cmd] || "";
@@ -490,7 +491,13 @@
 
   async function tentarExecutarComandoDireto(comandoOriginal) {
     const texto = String(comandoOriginal || "").trim();
-    const simples = texto.normalize("NFD").replace(/[\u0300-\u036f]/g, "").toLowerCase();
+    // Retira formas educadas de introduzir o pedido sem alterar o conteúdo
+    // importante, como a ação, a coluna ou o valor do filtro.
+    const textoDireto = texto.replace(
+      /^(?:(?:eu\s+)?(?:quero|gostaria)(?:\s+que)?(?:\s+voc[eê])?|poderia(?:\s+voc[eê])?|por\s+favor)[,\s]+/i,
+      "",
+    ).trim();
+    const simples = textoDireto.normalize("NFD").replace(/[\u0300-\u036f]/g, "").toLowerCase();
     let correspondencia;
     let acao;
 
@@ -508,13 +515,15 @@
       return true;
     }
 
-    if (/^(analisar|analise|resumir|resuma)(\s+(os\s+)?dados|\s+a\s+planilha)?[.!?]*$/.test(simples)) {
+    const inicioAnalise = /^(?:analisar|analise|resumir|resuma|o\s*que (?:voce )?observa)\b/.test(simples);
+    const mencionaDados = /\b(?:dados|planilha)\b/.test(simples);
+    if (inicioAnalise && mencionaDados && !/\bnao\b/.test(simples)) {
       registrarHistorico("usuario", texto);
       analisarDados();
       return true;
     }
 
-    correspondencia = texto.match(/^(?:somar|some)\s+(?:a\s+)?(?:coluna\s+)?(.+?)[.!?]*$/i);
+    correspondencia = textoDireto.match(/^(?:somar|some)\s+(?:a\s+)?(?:coluna\s+)?(.+?)[.!?]*$/i);
     if (correspondencia) {
       const coluna = encontrarColuna(correspondencia[1]);
       if (!coluna) colunaNaoEncontrada(correspondencia[1]);
@@ -524,7 +533,7 @@
       return true;
     }
 
-    correspondencia = texto.match(/^(?:ordenar|ordene)\s+(?:a\s+planilha\s+)?(?:por|pela(?:\s+coluna)?)\s+(.+?)[.!?]*$/i);
+    correspondencia = textoDireto.match(/^(?:ordenar|ordene)\s+(?:a\s+planilha\s+)?(?:por|pela(?:\s+coluna)?)\s+(.+?)[.!?]*$/i);
     if (correspondencia) {
       const decrescente = /(?:\s|,)(?:em\s+ordem\s+)?(?:decrescente|desc)\s*[.!?]*$/i.test(correspondencia[1]);
       const nomeColuna = correspondencia[1].replace(/(?:\s|,)(?:em\s+ordem\s+)?(?:crescente|decrescente|asc|desc)\s*[.!?]*$/i, "").trim();
@@ -536,7 +545,7 @@
       return true;
     }
 
-    correspondencia = texto.match(/^(?:filtrar|filtre)\s+(?:onde\s+|a\s+coluna\s+)?(.+?)\s+(?:é|e|contém|contem|=)\s+(.+?)[.!?]*$/i);
+    correspondencia = textoDireto.match(/^(?:filtrar|filtre)\s+(?:onde\s+|a\s+coluna\s+)?(.+?)\s+(?:é|e|contém|contem|=)\s+(.+?)[.!?]*$/i);
     if (correspondencia) {
       const coluna = encontrarColuna(correspondencia[1]);
       if (!coluna) colunaNaoEncontrada(correspondencia[1]);
@@ -546,7 +555,7 @@
       return true;
     }
 
-    correspondencia = texto.match(/^(?:renomear|renomeie)\s+(?:a\s+)?coluna\s+(.+?)\s+para\s+(.+?)[.!?]*$/i);
+    correspondencia = textoDireto.match(/^(?:renomear|renomeie)\s+(?:a\s+)?coluna\s+(.+?)\s+para\s+(.+?)[.!?]*$/i);
     if (correspondencia) {
       const coluna = encontrarColuna(correspondencia[1]);
       if (!coluna) colunaNaoEncontrada(correspondencia[1]);
@@ -559,7 +568,7 @@
       return true;
     }
 
-    correspondencia = texto.match(/^(?:remover|remova|excluir|exclua)\s+(?:a\s+)?coluna\s+(.+?)[.!?]*$/i);
+    correspondencia = textoDireto.match(/^(?:remover|remova|excluir|exclua)\s+(?:a\s+)?coluna\s+(.+?)[.!?]*$/i);
     if (correspondencia) {
       const coluna = encontrarColuna(correspondencia[1]);
       if (!coluna) colunaNaoEncontrada(correspondencia[1]);
@@ -572,7 +581,7 @@
       return true;
     }
 
-    if (/^(?:criar|crie|gerar|gere)\s+(?:um\s+)?gr[aá]fico\s+de\s+pizza\b/i.test(texto)) {
+    if (/^(?:criar|crie|gerar|gere)\s+(?:um\s+)?gr[aá]fico\s+de\s+pizza\b/i.test(textoDireto)) {
       const colunasPizza = colunas.filter(coluna => simples.includes(
         coluna.normalize("NFD").replace(/[\u0300-\u036f]/g, "").toLowerCase()
       ));
@@ -583,7 +592,7 @@
       return true;
     }
 
-    correspondencia = texto.match(/^(?:criar|crie|gerar|gere)\s+(?:um\s+)?gr[aá]fico(?:\s+de\s+(barras|linha))?\s+de\s+(.+?)(?:\s+por\s+(.+?))?[.!?]*$/i);
+    correspondencia = textoDireto.match(/^(?:criar|crie|gerar|gere)\s+(?:um\s+)?gr[aá]fico(?:\s+de\s+(barras|linha))?\s+de\s+(.+?)(?:\s+por\s+(.+?))?[.!?]*$/i);
     if (correspondencia) {
       const coluna = encontrarColuna(correspondencia[2]);
       const colunaCategoria = correspondencia[3] ? encontrarColuna(correspondencia[3]) : null;
@@ -739,6 +748,10 @@
         break;
       }
       case "somar": {
+        if (/\b(?:data|date)\b/.test(normalizarTexto(coluna))) {
+          adicionarMensagem("bot", `A coluna <strong>${escapeHTML(coluna)}</strong> representa datas e não deve ser somada. Posso analisar o período, ordenar as datas ou criar outro cálculo com uma coluna numérica.`);
+          return;
+        }
         const valores = dadosAtuais.map(linha => numeroDaCelula(linha[coluna])).filter(Number.isFinite);
         if (!valores.length) {
           adicionarMensagem("bot", `A coluna <strong>${escapeHTML(coluna)}</strong> não possui valores numéricos para somar.`);
@@ -781,9 +794,33 @@
 
     const observacoes = [`A planilha atual possui <strong>${dadosAtuais.length}</strong> linha(s) e <strong>${colunas.length}</strong> coluna(s).`];
     const colunasNumericas = [];
+    const colunasData = [];
+    const colunasIdentificador = [];
     colunas.forEach(coluna => {
+      const nomeNormalizado = normalizarTexto(coluna);
+      if (/\b(?:data|date)\b/.test(nomeNormalizado)) {
+        const datas = dadosAtuais.map(linha => dataDaCelula(linha[coluna])).filter(Boolean);
+        if (datas.length >= Math.ceil(dadosAtuais.length * 0.5)) colunasData.push({ coluna, datas });
+        return;
+      }
+      if (/^(?:id|codigo)\b|\bidentificador\b/.test(nomeNormalizado)) {
+        const valores = dadosAtuais.map(linha => String(linha[coluna] ?? "").trim()).filter(Boolean);
+        colunasIdentificador.push({ coluna, valores });
+        return;
+      }
       const valores = dadosAtuais.map(linha => numeroDaCelula(linha[coluna])).filter(Number.isFinite);
       if (valores.length >= Math.ceil(dadosAtuais.length * 0.5)) colunasNumericas.push({ coluna, valores });
+    });
+
+    colunasData.slice(0, 2).forEach(({ coluna, datas }) => {
+      const tempos = datas.map(data => data.getTime());
+      const inicio = new Date(Math.min(...tempos)).toLocaleDateString("pt-BR", { timeZone: "UTC" });
+      const fim = new Date(Math.max(...tempos)).toLocaleDateString("pt-BR", { timeZone: "UTC" });
+      observacoes.push(`<strong>${escapeHTML(coluna)}</strong>: período entre ${inicio} e ${fim}.`);
+    });
+
+    colunasIdentificador.slice(0, 2).forEach(({ coluna, valores }) => {
+      observacoes.push(`<strong>${escapeHTML(coluna)}</strong>: identificador com ${new Set(valores).size} valor(es) distinto(s) em ${valores.length} registro(s).`);
     });
 
     colunasNumericas.slice(0, 3).forEach(({ coluna, valores }) => {
@@ -791,8 +828,8 @@
       observacoes.push(`<strong>${escapeHTML(coluna)}</strong>: média ${formatarNumero(soma / valores.length)}, mínimo ${formatarNumero(Math.min(...valores))} e máximo ${formatarNumero(Math.max(...valores))}.`);
     });
 
-    const numericas = new Set(colunasNumericas.map(item => item.coluna));
-    colunas.filter(coluna => !numericas.has(coluna)).slice(0, 2).forEach(coluna => {
+    const naoTextuais = new Set([...colunasNumericas, ...colunasData, ...colunasIdentificador].map(item => item.coluna));
+    colunas.filter(coluna => !naoTextuais.has(coluna)).slice(0, 2).forEach(coluna => {
       const frequencias = new Map();
       dadosAtuais.forEach(linha => {
         const valor = String(linha[coluna] ?? "").trim();
@@ -808,13 +845,26 @@
 
   function numeroDaCelula(valor) {
     if (typeof valor === "number") return Number.isFinite(valor) ? valor : NaN;
-    let texto = String(valor ?? "").trim().replace(/[^0-9,.-]/g, "");
+    let texto = String(valor ?? "").trim().replace(/^(?:R\$|US\$|\$|€|£)\s*/i, "").replace(/\s/g, "");
+    if (/[A-Za-zÀ-ÿ]/.test(texto)) return NaN;
+    texto = texto.replace(/[^0-9,.-]/g, "");
     if (!texto) return NaN;
     const ultimaVirgula = texto.lastIndexOf(",");
     const ultimoPonto = texto.lastIndexOf(".");
     if (ultimaVirgula > ultimoPonto) texto = texto.replace(/\./g, "").replace(",", ".");
     else if (ultimoPonto > ultimaVirgula && ultimaVirgula >= 0) texto = texto.replace(/,/g, "");
     return Number(texto);
+  }
+
+  function dataDaCelula(valor) {
+    if (valor instanceof Date && Number.isFinite(valor.getTime())) return valor;
+    if (typeof valor === "number" && Number.isFinite(valor) && valor > 0 && valor < 2958466) {
+      return new Date(Date.UTC(1899, 11, 30) + Math.round(valor * 86400000));
+    }
+    const texto = String(valor ?? "").trim();
+    if (!texto || /^\d+(?:[.,]\d+)?$/.test(texto)) return null;
+    const data = new Date(texto);
+    return Number.isFinite(data.getTime()) ? data : null;
   }
 
   function formatarNumero(valor) {

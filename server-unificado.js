@@ -25,7 +25,7 @@ app.use(express.json({ limit: "256kb" }));
 // Serve os arquivos públicos pelo mesmo servidor da API para evitar versões
 // antigas mantidas pelo Live Preview do VS Code.
 app.get("/", (_req, res) => res.sendFile(path.join(__dirname, "index.html")));
-["index.html", "chat.html", "style.css", "script.js"].forEach(arquivo => {
+["index.html", "chat.html", "style.css", "interpretador.js", "script.js"].forEach(arquivo => {
   app.get(`/${arquivo}`, (_req, res) => res.sendFile(path.join(__dirname, arquivo)));
 });
 
@@ -137,6 +137,49 @@ function pedidoValido(comando, colunas, amostra, historico) {
     && (historico === undefined || (Array.isArray(historico) && historico.length <= 12
       && historico.every(item => item && ["usuario", "assistente"].includes(item.papel)
         && typeof item.conteudo === "string" && item.conteudo.length <= 2000))));
+}
+
+function numeroDaAmostra(valor) {
+  if (typeof valor === "number") return Number.isFinite(valor) ? valor : NaN;
+  let texto = String(valor ?? "").trim().replace(/^(?:R\$|US\$|\$|€|£)\s*/i, "").replace(/\s/g, "");
+  if (/[A-Za-zÀ-ÿ]/.test(texto)) return NaN;
+  texto = texto.replace(/[^0-9,.-]/g, "");
+  if (!texto) return NaN;
+  const ultimaVirgula = texto.lastIndexOf(",");
+  const ultimoPonto = texto.lastIndexOf(".");
+  if (ultimaVirgula > ultimoPonto) texto = texto.replace(/\./g, "").replace(",", ".");
+  else if (ultimoPonto > ultimaVirgula && ultimaVirgula >= 0) texto = texto.replace(/,/g, "");
+  const numero = Number(texto);
+  return Number.isFinite(numero) ? numero : NaN;
+}
+
+function criarContextoDinamico(colunas, amostra) {
+  const linhas = Array.isArray(amostra) ? amostra.slice(0, 20) : [];
+  const descricaoColunas = colunas.map(nome => {
+    const valores = linhas.map(linha => linha?.[nome]).filter(valor => String(valor ?? "").trim() !== "");
+    const numeros = valores.map(numeroDaAmostra).filter(Number.isFinite);
+    const nomeNormalizado = nome.normalize("NFD").replace(/[\u0300-\u036f]/g, "").toLowerCase();
+    const pareceData = /\b(?:data|date)\b/.test(nomeNormalizado);
+    const pareceIdentificador = /^(?:id|codigo)\b|\bidentificador\b/.test(nomeNormalizado);
+    const numerica = !pareceData && !pareceIdentificador && valores.length > 0 && numeros.length >= Math.ceil(valores.length * 0.7);
+    const exemplos = [...new Set(valores.map(valor => String(valor).slice(0, 80)))].slice(0, 3);
+    const descricao = {
+      nome,
+      tipoEstimado: pareceData ? "data" : pareceIdentificador ? "identificador" : numerica ? "numerica" : "texto",
+      preenchidosNaAmostra: valores.length,
+      exemplos,
+    };
+    if (numerica) {
+      descricao.minimo = Math.min(...numeros);
+      descricao.maximo = Math.max(...numeros);
+    }
+    return descricao;
+  });
+
+  return {
+    quantidadeLinhasNaAmostra: linhas.length,
+    colunas: descricaoColunas,
+  };
 }
 
 function validarResposta(resposta, colunas) {
@@ -274,7 +317,7 @@ app.get("/api/saude", async (req, res) => {
   }
 });
 
-async function classificarPedidoOllama(comando, colunas, signal) {
+async function classificarPedidoOllama(comando, colunas, contextoDinamico, signal) {
   const resposta = await fetch(`${URL_OLLAMA}/api/generate`, {
     method: "POST", headers: { "Content-Type": "application/json" }, signal,
     body: JSON.stringify({
@@ -289,7 +332,8 @@ async function classificarPedidoOllama(comando, colunas, signal) {
         `"some a coluna ID da Venda" = {"tipo":"acao","acoes":["somar"],"colunas":["ID da Venda"]}; ` +
         `"filtre por Produto e ordene por Lucro" = {"tipo":"acao","acoes":["filtrar","ordenar"],"colunas":["Produto","Lucro"]}.\n` +
         `Não invente funções e não troque uma função solicitada por outra. Responda apenas JSON.\n` +
-        `COLUNAS DISPONÍVEIS: ${JSON.stringify(colunas)}. PEDIDO ATUAL: ${JSON.stringify(comando)}.`,
+        `CONTEXTO DINÂMICO DA PLANILHA: ${JSON.stringify(contextoDinamico)}. ` +
+        `PEDIDO ATUAL: ${JSON.stringify(comando)}.`,
       stream: false,
       format: esquemaClassificacaoParaColunas(colunas),
       options: { temperature: 0, seed: 42 },
@@ -312,7 +356,8 @@ async function classificarPedidoOllama(comando, colunas, signal) {
 
 async function consultarOllama(comando, colunas, amostra, historico, signal) {
   await garantirOllama();
-  const classificacao = await classificarPedidoOllama(comando, colunas, signal);
+  const contextoDinamico = criarContextoDinamico(colunas, amostra);
+  const classificacao = await classificarPedidoOllama(comando, colunas, contextoDinamico, signal);
   const tipoPedido = classificacao.tipo;
   const esquemaAcaoSelecionada = tipoPedido === "acao" ? esquemaRespostaParaAcoes(classificacao.acoes) : null;
   const catalogoColunas = colunas.map(nome => ({
@@ -324,14 +369,14 @@ async function consultarOllama(comando, colunas, amostra, historico, signal) {
     `Considere principalmente o PEDIDO ATUAL. O histórico serve apenas como contexto e nenhuma operação antiga deve ser repetida.\n` +
     `Em conversa casual, responda com educação e explique brevemente que você trabalha exclusivamente com planilhas e dados carregados neste site.\n` +
     `Se o pedido for ambíguo, faça uma pergunta curta para esclarecer. Nunca invente colunas ou valores.\n` +
-    `PEDIDO ATUAL: ${JSON.stringify(comando)}. Colunas: ${JSON.stringify(colunas)}. Amostra: ${JSON.stringify(amostra.slice(0, 20))}. ` +
+    `PEDIDO ATUAL: ${JSON.stringify(comando)}. Contexto da planilha: ${JSON.stringify(contextoDinamico)}. Amostra: ${JSON.stringify(amostra.slice(0, 20))}. ` +
     `Histórico anterior: ${JSON.stringify(historico.slice(-12))}.`;
 
   const promptAnalise = `Você é o analista de planilhas do SITE IA. O pedido atual foi classificado pela IA como análise sem alteração.\n` +
     `Responda SOMENTE JSON com tipo "mensagem", operacoes vazias e uma mensagem em português.\n` +
     `Apresente agora entre 2 e 5 observações concretas. Cite nomes de colunas e valores existentes na amostra; não diga apenas que vai analisar.\n` +
     `Não ordene, filtre ou modifique a planilha. Não invente informações e avise que as conclusões consideram somente a amostra recebida.\n` +
-    `PEDIDO ATUAL: ${JSON.stringify(comando)}. Colunas: ${JSON.stringify(colunas)}. AMOSTRA: ${JSON.stringify(amostra.slice(0, 20))}.`;
+    `PEDIDO ATUAL: ${JSON.stringify(comando)}. Contexto da planilha: ${JSON.stringify(contextoDinamico)}. AMOSTRA: ${JSON.stringify(amostra.slice(0, 20))}.`;
 
   const promptAcao = `Você é o assistente do SITE IA. Outra etapa da IA já selecionou estas funções para o pedido atual: ${JSON.stringify(classificacao.acoes)}.\n` +
     `Use somente essas funções, na ordem adequada. Não substitua uma delas por uma ação vista no histórico.\n` +
@@ -350,7 +395,7 @@ async function consultarOllama(comando, colunas, amostra, historico, signal) {
     `Exemplo de ação: {"tipo":"acao","mensagem":"Vou filtrar e ordenar.","operacoes":[` +
     `{"acao":"filtrar","coluna":"Produto","colunas":null,"colunaCategoria":null,"ordem":null,"tipoGrafico":null,"valor":"Camisa","novoNome":null,"motivo":null},` +
     `{"acao":"ordenar","coluna":"Lucro","colunas":null,"colunaCategoria":null,"ordem":"desc","tipoGrafico":null,"valor":null,"novoNome":null,"motivo":null}]}.\n` +
-    `Catálogo de colunas: ${JSON.stringify(catalogoColunas)}. Histórico: ${JSON.stringify(historico.slice(-12))}. ` +
+    `Contexto dinâmico da planilha: ${JSON.stringify(contextoDinamico)}. Catálogo de colunas: ${JSON.stringify(catalogoColunas)}. Histórico: ${JSON.stringify(historico.slice(-12))}. ` +
     `Pedido atual: ${JSON.stringify(comando)}. Amostra: ${JSON.stringify(amostra.slice(0, 20))}.\n` +
     `INSTRUÇÃO FINAL: decida a resposta considerando principalmente o Pedido atual. Uma resposta casual só é permitida quando a mensagem for exclusivamente conversa, sem pedido sobre a planilha. ` +
     `Se houver pedido para ordenar, filtrar, renomear, remover, somar, criar gráfico, resetar ou baixar, use obrigatoriamente tipo "acao" e escolha a operação adequada; nunca responda com cumprimento nesses casos. ` +
@@ -381,10 +426,16 @@ async function consultarOllama(comando, colunas, amostra, historico, signal) {
 
 async function consultarOpenAI(comando, colunas, amostra, historico, signal) {
   if (!openai) throw Object.assign(new Error("OPENAI_API_KEY não configurada."), { status: 503 });
+  const contextoDinamico = criarContextoDinamico(colunas, amostra);
   const resposta = await openai.responses.create({
     model: MODELO_OPENAI,
-    instructions: `Você é o assistente do SITE IA e deve interpretar toda mensagem do usuário. Converse em português sobre a planilha. Quando o usuário apenas conversar, perguntar ou pedir uma análise, use tipo mensagem e nenhuma operação. Em conversa casual, responda com educação e deixe claro que trabalha exclusivamente com planilhas. Em pedidos de análise, apresente imediatamente de 2 a 5 observações concretas baseadas na amostra, citando colunas e números quando possível. Quando ele pedir uma ação, escolha até 5 operações entre ordenar, filtrar, renomear, remover, somar, criar_grafico, resetar e baixar. Em somar, informe a coluna numérica. Em criar_grafico de barras ou linha, informe coluna, colunaCategoria opcional e tipoGrafico. Para pizza, use tipoGrafico pizza, informe entre 2 e 12 nomes em colunas e repita o primeiro em coluna. Em resetar e baixar, use null nos demais campos. Use somente colunas fornecidas, não invente dados e explique brevemente o que fará em mensagem.`,
-    input: JSON.stringify({ comando: comando.trim(), historico: historico.slice(-12), colunas, amostra: amostra.slice(0, 20) }),
+    instructions: `Você é o assistente do SITE IA e deve interpretar toda mensagem do usuário. Converse em português sobre a planilha. Considere o pedido atual, o contexto dinâmico das colunas e o histórico recente. Tolere erros leves de digitação, falta de acentos, preposições inadequadas e ordem informal das palavras, mas peça esclarecimento quando houver mais de uma interpretação segura. Quando o usuário apenas conversar, perguntar ou pedir uma análise, use tipo mensagem e nenhuma operação. Em conversa casual, responda com educação e deixe claro que trabalha exclusivamente com planilhas. Em pedidos de análise, apresente imediatamente de 2 a 5 observações concretas baseadas na amostra, citando colunas e números quando possível. Quando ele pedir uma ação, escolha até 5 operações entre ordenar, filtrar, renomear, remover, somar, criar_grafico, resetar e baixar. Em somar, informe a coluna numérica. Em criar_grafico de barras ou linha, informe coluna, colunaCategoria opcional e tipoGrafico. Para pizza, use tipoGrafico pizza, informe entre 2 e 12 nomes em colunas e repita o primeiro em coluna. Em resetar e baixar, use null nos demais campos. Use somente nomes oficiais presentes no contexto, não invente dados e explique brevemente o que fará em mensagem.`,
+    input: JSON.stringify({
+      pedidoAtual: comando.trim(),
+      contextoDinamico,
+      historico: historico.slice(-12),
+      amostra: amostra.slice(0, 20),
+    }),
     text: { format: { type: "json_schema", name: "resposta_site_ia", strict: true, schema: esquemaResposta } },
     max_output_tokens: 1400,
   }, { timeout: 30000, signal });
@@ -425,4 +476,4 @@ function iniciarServidor() {
 
 if (require.main === module) iniciarServidor();
 
-module.exports = { app, iniciarServidor, pedidoValido, validarResposta, esquemaResposta, ACOES_PERMITIDAS };
+module.exports = { app, iniciarServidor, pedidoValido, validarResposta, criarContextoDinamico, esquemaResposta, ACOES_PERMITIDAS };
