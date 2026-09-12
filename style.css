@@ -1,0 +1,182 @@
+/* ============================================================
+   SITE IA — aparência da interface Gradio.
+   Só cores, tipografia, layout e estados visuais — nenhuma lógica
+   mora aqui. Paleta escura/monoespaçada igual à referência visual
+   (mesmo espírito do style.css do projeto original em HTML).
+   ============================================================ */
+
+:root {
+  --bg: #0c0d13;
+  --painel-bg: #12131b;
+  --linha: #23252f;
+  --ink: #e6e6ee;
+  --ink-suave: #8a8fa3;
+  --azul: #6f9bd8;
+  --azul-forte: #4d7fc4;
+  --mono: "IBM Plex Mono", ui-monospace, "Courier New", monospace;
+}
+
+html, body, .gradio-container {
+  background: var(--bg) !important;
+}
+
+.gradio-container {
+  color: var(--ink) !important;
+  font-family: var(--mono) !important;
+  max-width: 100% !important;
+  width: 100% !important;
+  margin: 0 !important;
+  padding: 0 32px !important;
+}
+
+/* barra padrão do Gradio ("Runs on ... · Usar via API · Construído com Gradio") */
+footer {
+  display: none !important;
+}
+
+#topo {
+  justify-content: center;
+  padding: 18px 0 10px;
+}
+
+.badge-topo {
+  font-weight: 700;
+  font-size: 0.95rem;
+  letter-spacing: 0.02em;
+  color: var(--ink);
+  background: var(--painel-bg);
+  border: 1px solid var(--linha);
+  border-radius: 999px;
+  padding: 8px 22px;
+}
+
+#linha-principal {
+  gap: 18px;
+}
+
+#painel-esquerdo,
+#painel-direito {
+  background: var(--painel-bg);
+  border: 1px solid var(--linha);
+  border-radius: 12px;
+  padding: 16px;
+}
+
+.titulo-painel {
+  color: var(--ink-suave) !important;
+  font-size: 0.72rem !important;
+  text-transform: uppercase;
+  letter-spacing: 0.1em;
+  margin-bottom: 8px !important;
+}
+
+#area-central {
+  min-width: 0;
+}
+
+#linha-toggles {
+  gap: 10px;
+  margin-bottom: 6px;
+}
+
+.botao-link {
+  background: none !important;
+  border: none !important;
+  color: var(--azul) !important;
+  font-family: var(--mono) !important;
+  font-size: 0.8rem !important;
+  box-shadow: none !important;
+  width: auto !important;
+  padding: 4px 0 !important;
+}
+
+.botao-link:hover {
+  text-decoration: underline;
+}
+
+#texto-intro {
+  color: var(--ink) !important;
+  font-size: 1rem;
+  white-space: pre-line;
+  margin: 14px 0;
+}
+
+#upload-area {
+  background: var(--painel-bg) !important;
+  border: 1px dashed var(--linha) !important;
+  border-radius: 10px !important;
+}
+
+#upload-area .wrap {
+  color: var(--ink-suave) !important;
+}
+
+#chat-log {
+  background: var(--bg) !important;
+  border: 1px solid var(--linha) !important;
+  border-radius: 10px !important;
+}
+
+#chat-log .message.user {
+  background: var(--azul-forte) !important;
+  color: #fff !important;
+}
+
+#chat-log .message.bot {
+  background: var(--painel-bg) !important;
+  color: var(--ink) !important;
+  border: 1px solid var(--linha) !important;
+}
+
+#linha-confirmacao {
+  gap: 10px;
+  margin: 8px 0;
+}
+
+.botao-confirmar {
+  background: var(--azul-forte) !important;
+  color: #fff !important;
+  border: 1px solid var(--azul-forte) !important;
+}
+
+.botao-cancelar {
+  background: var(--painel-bg) !important;
+  color: var(--azul) !important;
+  border: 1px solid var(--azul) !important;
+}
+
+#linha-entrada {
+  background: var(--painel-bg);
+  border: 1px solid var(--linha);
+  border-radius: 999px;
+  padding: 6px 8px 6px 18px;
+  align-items: center;
+  margin-top: 10px;
+}
+
+#caixa-mensagem textarea,
+#caixa-mensagem input {
+  background: transparent !important;
+  border: none !important;
+  color: var(--ink) !important;
+  font-family: var(--mono) !important;
+  box-shadow: none !important;
+}
+
+#botao-enviar {
+  border-radius: 999px !important;
+  width: 40px !important;
+  height: 40px !important;
+  min-width: 40px !important;
+  background: var(--azul-forte) !important;
+  color: #fff !important;
+  border: none !important;
+}
+
+.botao-secundario {
+  background: var(--painel-bg) !important;
+  color: var(--ink) !important;
+  border: 1px solid var(--linha) !important;
+  font-family: var(--mono) !important;
+  font-size: 0.78rem !important;
+}

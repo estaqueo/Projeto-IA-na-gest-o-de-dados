@@ -1,0 +1,89 @@
+<!DOCTYPE html>
+<html lang="pt-BR">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>SITE IA — reorganize planilhas conversando com uma IA</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=Fraunces:ital,wght@0,600;0,700;1,600&family=Inter:wght@400;500;600&family=IBM+Plex+Mono:wght@400;500;600&display=swap" rel="stylesheet">
+<link rel="stylesheet" href="landing.css">
+</head>
+<body>
+
+<header class="site-header">
+  <a class="logo" href="landing.html">
+    <span class="logo-mark">SITE IA</span>
+    <span class="logo-sub">dados · IA</span>
+  </a>
+  <nav class="header-nav">
+    <!-- Ajuste a porta se o Gradio subir em outra (demo.launch(server_port=...)) -->
+    <a href="http://127.0.0.1:7860">Abrir o chat →</a>
+  </nav>
+</header>
+
+<main>
+  <section class="hero">
+    <div class="container hero-grid">
+      <div>
+        <span class="eyebrow">projeto de estudo</span>
+        <h1>Sua planilha, <em>reorganizada</em> em conversa.</h1>
+        <p class="lede">
+          Envie um CSV ou Excel, diga o que precisa em português simples,
+          e veja os dados se rearranjarem na hora — sem fórmula, sem macro.
+        </p>
+        <div class="cta-row">
+          <a class="btn btn-primary" href="http://127.0.0.1:7860">Abrir o chat</a>
+        </div>
+      </div>
+
+      <div class="ledger-card">
+        <div class="ledger-card-head">
+          <span>estoque.csv</span>
+          <span class="status">reorganizando…</span>
+        </div>
+        <table class="demo-table">
+          <thead>
+            <tr><th>Produto</th><th>Categoria</th><th>Estoque</th></tr>
+          </thead>
+          <tbody>
+            <tr><td>Cafe 500g</td><td>Mercearia</td><td>340</td></tr>
+            <tr><td>Detergente</td><td>Limpeza</td><td>600</td></tr>
+          </tbody>
+        </table>
+        <p class="demo-caption">Assim que a IA organiza sua planilha.</p>
+      </div>
+    </div>
+  </section>
+
+  <section class="process" id="como-funciona">
+    <div class="container">
+      <h2>Como funciona</h2>
+      <p>Três passos, do arquivo bruto ao resultado pronto para baixar.</p>
+      <div class="process-steps">
+        <div class="step">
+          <span class="num">01</span>
+          <h3>Envie o arquivo</h3>
+          <p>Solte um CSV/Excel.</p>
+        </div>
+        <div class="step">
+          <span class="num">02</span>
+          <h3>Escreva o pedido</h3>
+          <p>Ordene, filtre, renomeie.</p>
+        </div>
+        <div class="step">
+          <span class="num">03</span>
+          <h3>Veja o resultado</h3>
+          <p>A tabela atualiza e você baixa.</p>
+        </div>
+      </div>
+    </div>
+  </section>
+</main>
+
+<footer class="site-footer">
+  <div class="container">
+  </div>
+</footer>
+
+</body>
+</html>

@@ -1,0 +1,273 @@
+/* ============================================================
+   SITE IA — página inicial (modo escuro).
+   Mesma estrutura/tipografia do projeto original, só recolorida
+   para o tema escuro usado na versão Gradio.
+   ============================================================ */
+
+:root {
+  --bg: #0c0d13;
+  --painel: #12131b;
+  --ink: #e6e6ee;
+  --ink-soft: #8a8fa3;
+  --azul: #6f9bd8;
+  --azul-forte: #4d7fc4;
+  --linha: #23252f;
+  --linha-forte: #33364a;
+
+  --font-display: "Fraunces", Georgia, serif;
+  --font-body: "Inter", system-ui, sans-serif;
+  --font-mono: "IBM Plex Mono", "Courier New", monospace;
+
+  --radius: 10px;
+}
+
+* { box-sizing: border-box; }
+
+html { scroll-behavior: smooth; }
+
+body {
+  margin: 0;
+  background: var(--bg);
+  color: var(--ink);
+  font-family: var(--font-body);
+  line-height: 1.5;
+  -webkit-font-smoothing: antialiased;
+}
+
+a { color: var(--azul); }
+
+.container {
+  max-width: min(1400px, 92vw);
+  margin: 0 auto;
+  padding: 0 28px;
+}
+
+/* ---------- topo ---------- */
+
+.site-header {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  padding: 22px 28px;
+  border-bottom: 1px solid var(--linha);
+}
+
+.logo {
+  display: flex;
+  align-items: baseline;
+  gap: 8px;
+  text-decoration: none;
+  color: var(--ink);
+}
+
+.logo-mark {
+  font-family: var(--font-display);
+  font-weight: 700;
+  font-size: 1.35rem;
+  letter-spacing: -0.01em;
+}
+
+.logo-sub {
+  font-family: var(--font-mono);
+  font-size: 0.7rem;
+  letter-spacing: 0.08em;
+  color: var(--ink-soft);
+  text-transform: uppercase;
+}
+
+.header-nav a {
+  font-family: var(--font-mono);
+  font-size: 0.8rem;
+  text-decoration: none;
+  color: var(--ink-soft);
+  border-bottom: 1px solid transparent;
+  padding-bottom: 2px;
+}
+
+.header-nav a:hover {
+  color: var(--azul);
+  border-bottom-color: var(--azul);
+}
+
+/* ---------- eyebrow ---------- */
+
+.eyebrow {
+  display: inline-flex;
+  align-items: center;
+  gap: 8px;
+  font-family: var(--font-mono);
+  font-size: 0.72rem;
+  letter-spacing: 0.1em;
+  text-transform: uppercase;
+  color: var(--azul);
+  border: 1px solid var(--azul);
+  border-radius: 999px;
+  padding: 5px 12px;
+}
+
+/* ---------- hero ---------- */
+
+.hero { padding: 72px 0 56px; }
+
+.hero-grid {
+  display: grid;
+  grid-template-columns: 1.05fr 0.95fr;
+  gap: 56px;
+  align-items: center;
+}
+
+.hero h1 {
+  font-family: var(--font-display);
+  font-weight: 700;
+  font-size: clamp(2.2rem, 4.2vw, 3.4rem);
+  line-height: 1.06;
+  letter-spacing: -0.015em;
+  margin: 18px 0 20px;
+}
+
+.hero h1 em {
+  font-style: italic;
+  color: var(--azul);
+}
+
+.hero p.lede {
+  font-size: 1.08rem;
+  color: var(--ink-soft);
+  max-width: 46ch;
+  margin: 0 0 30px;
+}
+
+.cta-row { display: flex; gap: 14px; flex-wrap: wrap; }
+
+.btn {
+  font-family: var(--font-mono);
+  font-size: 0.85rem;
+  letter-spacing: 0.02em;
+  text-decoration: none;
+  display: inline-flex;
+  align-items: center;
+  gap: 8px;
+  padding: 13px 22px;
+  border-radius: var(--radius);
+  border: 1px solid var(--ink);
+  transition: transform 0.15s ease, background 0.15s ease;
+}
+
+.btn-primary {
+  background: var(--azul-forte);
+  border-color: var(--azul-forte);
+  color: #fff;
+}
+
+.btn-primary:hover { transform: translateY(-1px); }
+
+.btn-ghost { color: var(--ink); }
+.btn-ghost:hover { background: var(--painel); }
+
+/* ---------- card demonstrativo ---------- */
+
+.ledger-card {
+  background: var(--painel);
+  border: 1px solid var(--linha-forte);
+  border-radius: var(--radius);
+  padding: 18px;
+}
+
+.ledger-card-head {
+  display: flex;
+  justify-content: space-between;
+  align-items: baseline;
+  font-family: var(--font-mono);
+  font-size: 0.7rem;
+  text-transform: uppercase;
+  letter-spacing: 0.08em;
+  color: var(--ink-soft);
+  padding-bottom: 10px;
+  border-bottom: 1px solid var(--linha);
+  margin-bottom: 4px;
+}
+
+.ledger-card-head .status { color: var(--azul); }
+
+table.demo-table {
+  width: 100%;
+  border-collapse: collapse;
+  font-family: var(--font-mono);
+  font-size: 0.85rem;
+}
+
+table.demo-table th {
+  text-align: left;
+  font-weight: 600;
+  padding: 8px 6px;
+  color: var(--ink-soft);
+  border-bottom: 1px solid var(--linha-forte);
+  font-size: 0.75rem;
+  text-transform: uppercase;
+  letter-spacing: 0.05em;
+}
+
+table.demo-table td { padding: 9px 6px; border-bottom: 1px solid var(--linha); }
+
+.demo-caption {
+  margin-top: 12px;
+  font-size: 0.8rem;
+  color: var(--ink-soft);
+  font-family: var(--font-mono);
+}
+
+/* ---------- processo ---------- */
+
+.process { padding: 40px 0 90px; border-top: 1px solid var(--linha); }
+
+.process h2 {
+  font-family: var(--font-display);
+  font-size: 1.7rem;
+  margin-bottom: 8px;
+}
+
+.process > .container > p {
+  color: var(--ink-soft);
+  margin-bottom: 40px;
+  max-width: 56ch;
+}
+
+.process-steps {
+  display: grid;
+  grid-template-columns: repeat(3, 1fr);
+  gap: 28px;
+}
+
+.step { border-left: 2px solid var(--azul); padding-left: 18px; }
+
+.step .num {
+  font-family: var(--font-mono);
+  font-size: 0.8rem;
+  color: var(--azul);
+  display: block;
+  margin-bottom: 10px;
+}
+
+.step h3 { font-family: var(--font-display); font-size: 1.15rem; margin: 0 0 8px; }
+.step p { color: var(--ink-soft); font-size: 0.94rem; margin: 0; }
+
+/* ---------- rodapé ---------- */
+
+.site-footer { border-top: 1px solid var(--linha); padding: 26px 0; }
+
+.site-footer .container {
+  display: flex;
+  justify-content: space-between;
+  flex-wrap: wrap;
+  gap: 10px;
+  font-family: var(--font-mono);
+  font-size: 0.75rem;
+  color: var(--ink-soft);
+}
+
+@media (max-width: 600px) {
+  .hero-grid { grid-template-columns: 1fr; }
+  .process-steps { grid-template-columns: 1fr; }
+  .site-header { padding: 16px; }
+  .hero { padding: 44px 0 32px; }
+}
